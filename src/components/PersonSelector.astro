@@ -22,10 +22,7 @@ function getInitials(name: string) {
 
 <form data-person-form aria-labelledby="person-title" novalidate>
   <div class="person-heading">
-    <div class="heading-lockup">
-      <span class="section-icon"><Icon name="person" size={23} /></span>
-      <h2 class="section-title" id="person-title" tabindex="-1">¿Quién eres?</h2>
-    </div>
+    <h2 class="section-title" id="person-title" tabindex="-1">¿Quién eres?</h2>
     <p class="description">
       {edition.demo ? 'Toca tu foto o nombre para empezar.' : 'Toca tu foto para indicar qué días te vienen bien.'}
     </p>
@@ -90,7 +87,6 @@ function getInitials(name: string) {
 
 <style>
   form { display: grid; }
-  .heading-lockup { display: grid; gap: var(--space-3); }
   .person-fieldset { margin-top: var(--space-4); }
   .person-grid {
     display: grid;
@@ -253,15 +249,6 @@ function getInitials(name: string) {
     .person-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   @media (max-width: 44rem) {
-    .heading-lockup {
-      grid-template-columns: auto 1fr;
-      align-items: center;
-      gap: var(--space-3);
-    }
-    .heading-lockup .section-icon {
-      inline-size: 2.4rem;
-      block-size: 2.4rem;
-    }
     .sticky-dock {
       position: sticky;
       bottom: 0;
