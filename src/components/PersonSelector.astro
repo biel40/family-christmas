@@ -2,6 +2,13 @@
 import { edition, family } from '../data/christmas';
 import Icon from './Icon.astro';
 
+interface Props {
+  votedIds?: string[];
+}
+
+const { votedIds = [] } = Astro.props;
+const votedSet = new Set(votedIds);
+
 function getInitials(name: string) {
   return name
     .replace(/\(.*?\)/g, '')
@@ -14,23 +21,41 @@ function getInitials(name: string) {
 ---
 
 <form data-person-form aria-labelledby="person-title" novalidate>
-  <span class="section-icon"><Icon name="person" size={23} /></span>
-  <h2 class="section-title" id="person-title" tabindex="-1">¿Quién eres?</h2>
-  <p class="description">
-    {edition.demo ? 'Toca tu foto o nombre para empezar.' : 'Toca tu foto para indicar qué días te vienen bien.'}
-  </p>
+  <div class="person-heading">
+    <div class="heading-lockup">
+      <span class="section-icon"><Icon name="person" size={23} /></span>
+      <h2 class="section-title" id="person-title" tabindex="-1">¿Quién eres?</h2>
+    </div>
+    <p class="description">
+      {edition.demo ? 'Toca tu foto o nombre para empezar.' : 'Toca tu foto para indicar qué días te vienen bien.'}
+    </p>
+  </div>
 
   <fieldset class="person-fieldset" data-person-fields>
     <legend class="sr-only">Elige quién eres</legend>
     <div class="person-grid">
-      {family.map(({ id, name, photo }, index) => (
+      {family.map(({ id, name, photo, photoPosition }, index) => (
         <label class="person-option" style={`--card-index:${index}`}>
-          <input class="sr-only" type="radio" name="persona" value={id} data-person-name={name} required />
+          <input
+            class="sr-only"
+            type="radio"
+            name="persona"
+            value={id}
+            data-person-name={name}
+            data-voted={votedSet.has(id) ? 'true' : undefined}
+            required
+          />
           <span class="person-card">
             <span class="mark" aria-hidden="true"><Icon name="check" size={14} /></span>
             <span class="avatar" aria-hidden="true">
               {photo ? (
-                <img src={photo} alt="" loading="lazy" decoding="async" />
+                <img
+                  src={photo}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  style={photoPosition ? `object-position: ${photoPosition}` : undefined}
+                />
               ) : (
                 <span class="initials">{getInitials(name)}</span>
               )}
@@ -42,15 +67,31 @@ function getInitials(name: string) {
     </div>
   </fieldset>
 
-  <p class="error" data-person-error role="alert" hidden></p>
-  <button type="submit" class="button button--primary continue" data-continue disabled>Continuar</button>
+  <div class="sticky-dock">
+    <p class="error" data-person-error role="alert" hidden></p>
+
+    <div class="voted-notice" data-voted-notice role="status" hidden>
+      <div class="voted-notice-copy">
+        <span class="voted-notice-icon" aria-hidden="true"><Icon name="info" size={18} /></span>
+        <div>
+          <p class="voted-notice-title">Ya has votado, <span data-voted-name></span></p>
+          <p class="voted-notice-text">Tu disponibilidad ya está registrada. Puedes ver los resultados o modificarla.</p>
+        </div>
+      </div>
+      <a class="button button--primary voted-notice-cta" href="/resultados">
+        <Icon name="chart" size={18} /> Ver resultados
+      </a>
+    </div>
+
+    <button type="submit" class="button button--primary continue" data-continue disabled>Continuar</button>
+  </div>
   <noscript><p class="error">Activa JavaScript en tu navegador para enviar tu disponibilidad.</p></noscript>
 </form>
 
 <style>
   form { display: grid; }
-  .section-icon { margin-bottom: var(--space-3); }
-  .person-fieldset { margin-top: var(--space-5); }
+  .heading-lockup { display: grid; gap: var(--space-3); }
+  .person-fieldset { margin-top: var(--space-4); }
   .person-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -61,7 +102,7 @@ function getInitials(name: string) {
     position: relative;
     cursor: pointer;
     animation: card-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(80ms + var(--card-index, 0) * 40ms);
+    animation-delay: calc(60ms + var(--card-index, 0) * 32ms);
   }
   .person-fieldset:disabled .person-option { cursor: wait; opacity: .75; }
   .person-card {
@@ -69,87 +110,141 @@ function getInitials(name: string) {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    gap: var(--space-2);
+    gap: .55rem;
     position: relative;
     width: 100%;
-    padding: var(--space-4) var(--space-2) var(--space-3);
-    border: 1px solid var(--line-strong);
+    padding: .95rem var(--space-2) .8rem;
+    border: 1px solid #d5d0c4;
     border-radius: var(--radius-md);
     background: var(--paper);
+    box-shadow: 0 2px 6px rgba(23, 63, 53, 0.04);
     text-align: center;
-    transition: background-color var(--ease), border-color var(--ease), box-shadow 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-color var(--ease), border-color var(--ease), box-shadow 240ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .person-option:hover .person-card {
-    background: #f5f7ef;
-    border-color: var(--fir-medium);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(23, 63, 53, 0.09);
+  @media (hover: hover) and (pointer: fine) {
+    .person-option:hover .person-card {
+      background: #f5f7ef;
+      border-color: var(--fir-medium);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(23, 63, 53, 0.09);
+    }
+    .person-option:hover .avatar { transform: scale(1.05); }
   }
-  .person-option:hover .avatar { transform: scale(1.05); }
   input:checked + .person-card {
     border-color: var(--fir);
-    box-shadow: inset 0 0 0 1px var(--fir), 0 8px 22px rgba(23, 63, 53, 0.12);
-    background: var(--fir-light);
+    box-shadow: inset 0 0 0 1px var(--fir), 0 8px 22px rgba(23, 63, 53, 0.13);
+    background: linear-gradient(180deg, #eff5ed 0%, var(--fir-light) 100%);
   }
   input:focus-visible + .person-card { outline: 3px solid var(--burgundy); outline-offset: 3px; }
-  .person-option:active .person-card { transform: translateY(0) scale(.975); }
+  .person-option:active .person-card { transform: scale(.965); }
 
   .mark {
     display: grid;
     place-items: center;
     position: absolute;
-    top: var(--space-2);
-    right: var(--space-2);
+    top: .45rem;
+    right: .45rem;
     width: 1.25rem;
     height: 1.25rem;
-    border: 1px solid var(--line-strong);
+    border: 1px solid #c4c9be;
     border-radius: 50%;
     color: transparent;
     background: var(--paper);
-    transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+    transition: background-color var(--ease), border-color var(--ease), color var(--ease), transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
   }
   input:checked + .person-card .mark {
     color: var(--paper);
     background: var(--fir);
     border-color: var(--fir);
+    transform: scale(1.08);
   }
 
   .avatar {
     display: grid;
+    grid-template: 100% / 100%;
     place-items: center;
     width: 4.75rem;
     height: 4.75rem;
     border-radius: 50%;
     overflow: hidden;
-    border: 2px solid var(--line);
+    border: 2px solid #dfd7c5;
+    box-shadow: 0 3px 10px rgba(23, 63, 53, 0.09);
     background: var(--cream);
     color: var(--fir);
     flex: none;
-    transition: border-color var(--ease), transform var(--ease);
+    transition: border-color var(--ease), box-shadow var(--ease), transform var(--ease);
   }
   .avatar img {
     width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
     object-fit: cover;
-    object-position: center 20%;
+    object-position: center 18%;
     display: block;
   }
   .initials {
     font: 700 1.65rem/1 var(--font-display);
     letter-spacing: .02em;
   }
-  input:checked + .person-card .avatar { border-color: var(--fir); }
+  input:checked + .person-card .avatar {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px var(--fir), 0 5px 14px rgba(23, 63, 53, 0.16);
+  }
 
   .person-name {
     font-weight: 650;
-    font-size: .9375rem;
-    line-height: 1.25;
+    font-size: .9125rem;
+    line-height: 1.22;
     color: var(--ink);
   }
   input:checked + .person-card .person-name { color: var(--fir-deep); }
 
-  .continue { margin-top: var(--space-5); min-height: 3.375rem; }
-  .error { margin-top: var(--space-3); }
+  .sticky-dock {
+    display: grid;
+    margin-top: var(--space-5);
+  }
+  .continue { min-height: 3.25rem; width: 100%; }
+  .error { margin-bottom: var(--space-3); }
+  .voted-notice {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    padding: .85rem var(--space-3);
+    border: 1px solid #d5dfd1;
+    border-radius: var(--radius-md);
+    background: var(--fir-light);
+    animation: notice-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .voted-notice-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+  }
+  .voted-notice-icon {
+    display: grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1px solid #d5dfd1;
+    color: var(--fir);
+  }
+  .voted-notice-title {
+    font-weight: 650;
+    font-size: .925rem;
+    color: var(--fir-deep);
+    line-height: 1.3;
+  }
+  .voted-notice-text {
+    margin-top: .15rem;
+    color: var(--muted);
+    font-size: .84rem;
+    line-height: 1.4;
+  }
+  .voted-notice-cta { min-height: 2.85rem; }
 
   @media (min-width: 28rem) {
     .person-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -157,12 +252,45 @@ function getInitials(name: string) {
   @media (min-width: 38rem) {
     .person-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
-  @media (max-width: 24rem) {
-    .person-grid { gap: var(--space-2); }
-    .avatar { width: 4rem; height: 4rem; }
+  @media (max-width: 44rem) {
+    .heading-lockup {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .heading-lockup .section-icon {
+      inline-size: 2.4rem;
+      block-size: 2.4rem;
+    }
+    .sticky-dock {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      margin: var(--space-4) calc(var(--sheet-pad, 1rem) * -1) calc(var(--sheet-pad, 1rem) * -1);
+      padding: .85rem var(--sheet-pad, 1rem) calc(.85rem + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 253, 250, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(222, 216, 203, 0.85);
+      box-shadow: var(--shadow-sticky);
+    }
+    .continue { min-height: 3rem; }
+  }
+  @media (max-width: 30rem) {
+    .person-grid { gap: .625rem; }
+    .person-card { padding: .85rem .45rem .7rem; }
+    .avatar { width: 4.35rem; height: 4.35rem; }
+    .person-name { font-size: .875rem; }
+  }
+  @media (max-width: 23rem) {
+    .avatar { width: 3.85rem; height: 3.85rem; }
   }
   @keyframes card-rise {
     from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes notice-in {
+    from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
   }
 </style>

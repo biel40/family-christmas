@@ -39,6 +39,7 @@ import Icon from './Icon.astro';
     outline-offset: 4px;
     border-radius: 50%;
     background: var(--fir-light);
+    box-shadow: 0 8px 24px rgba(197, 165, 114, 0.24);
     color: var(--fir);
     animation: seal-in 480ms cubic-bezier(.2, .75, .3, 1.3) both;
   }
@@ -58,19 +59,23 @@ import Icon from './Icon.astro';
     gap: var(--space-2);
     list-style: none;
     padding: 0;
-    margin: var(--space-5) 0;
+    margin: var(--space-4) 0 var(--space-5);
     color: var(--fir);
   }
   .confirmed-dates :global(li) {
-    padding: .3rem var(--space-3);
+    padding: .35rem .85rem;
     border: 1px solid #d5dfd1;
     border-radius: var(--pill);
     background: var(--fir-light);
-    font-weight: 550;
+    font-weight: 600;
     font-size: .875rem;
   }
   .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--space-2); }
-  @media (max-width: 35rem) { .actions > * { width: 100%; } }
+  @media (max-width: 35rem) {
+    .confirmation { padding-block: var(--space-2); }
+    .actions { gap: .625rem; }
+    .actions > * { width: 100%; min-height: 3.1rem; }
+  }
   @keyframes seal-in { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
   @keyframes twinkle { from { opacity: 0; scale: .25; } to { opacity: .8; scale: 1; } }
 </style>

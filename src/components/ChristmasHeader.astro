@@ -38,7 +38,8 @@ const { results = false, participated = 0 } = Astro.props;
     overflow: hidden;
     color: var(--cream);
     background:
-      radial-gradient(ellipse 68% 58% at 50% 18%, rgba(197, 165, 114, 0.16), transparent 70%),
+      radial-gradient(ellipse 75% 60% at 50% 14%, rgba(197, 165, 114, 0.2), transparent 68%),
+      radial-gradient(ellipse 90% 55% at 50% 100%, rgba(10, 32, 26, 0.45), transparent 72%),
       var(--fir);
     text-align: center;
   }
@@ -125,18 +126,33 @@ const { results = false, participated = 0 } = Astro.props;
     animation: hero-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 310ms both;
   }
   .participation {
-    min-height: var(--touch);
+    min-height: 2.35rem;
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
-    color: var(--cream);
-    font-size: .875rem;
-    text-underline-offset: .2em;
+    gap: .45rem;
+    margin-top: var(--space-4);
+    padding: .35rem .95rem;
+    border-radius: var(--pill);
+    border: 1px solid rgba(197, 165, 114, 0.42);
+    background: rgba(255, 253, 250, 0.08);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #f4ead4;
+    font-size: .8125rem;
+    font-weight: 550;
+    text-decoration: none;
     animation: hero-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 380ms both;
-    transition: color var(--ease), transform var(--ease);
+    transition: background-color var(--ease), border-color var(--ease), color var(--ease), transform var(--ease);
   }
-  .participation:hover { color: #f3dfae; transform: translateY(-1px); }
+  .participation:active { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .participation:hover {
+      color: #fffdfa;
+      background: rgba(197, 165, 114, 0.2);
+      border-color: rgba(230, 211, 172, 0.72);
+      transform: translateY(-1px);
+    }
+  }
   .participation:focus-visible { outline-color: var(--gold); }
   @keyframes hero-frame-in {
     from { opacity: 0; transform: scale(1.025); }
@@ -167,16 +183,20 @@ const { results = false, participated = 0 } = Astro.props;
     to { transform: rotate(181.8deg) translateY(4px); }
   }
   @media (max-width: 44rem) {
-    .hero { min-height: 14rem; padding-block: 1.4rem; }
-    .frame { inset: .625rem; }
-    .ornament { margin-bottom: var(--space-2); }
-    .tagline { margin-top: var(--space-3); }
-    .botanical { opacity: .54; }
-    .botanical--left { left: -5.2rem; bottom: -2.35rem; }
-    .botanical--right { right: -5.2rem; top: -2.35rem; }
+    .hero { min-height: 12.75rem; padding: 1.5rem 1.35rem; }
+    .hero--results { min-height: 11.25rem; }
+    .frame { inset: .55rem; }
+    .ornament { margin-bottom: .45rem; gap: var(--space-2); }
+    .ornament::before, .ornament::after { width: 1.5rem; }
+    .year { font-size: .75rem; letter-spacing: .2em; margin-bottom: .35rem; }
+    .tagline { margin-top: .65rem; font-size: .9375rem; line-height: 1.45; }
+    .participation { margin-top: .85rem; }
+    .botanical { width: 10.5rem; opacity: .42; }
+    .botanical--left { left: -4.2rem; bottom: -2.4rem; }
+    .botanical--right { right: -4.2rem; top: -2.4rem; }
   }
   @media (max-width: 30rem) {
-    h1 { font-size: clamp(2.7rem, 11.5vw, 3.15rem); }
-    .hero--results h1 { font-size: clamp(2.5rem, 10.5vw, 3rem); }
+    h1 { font-size: clamp(2.55rem, 11vw, 3.1rem); }
+    .hero--results h1 { font-size: clamp(2.25rem, 9.8vw, 2.85rem); }
   }
 </style>

@@ -79,7 +79,10 @@
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const targetCount = Math.min(115, Math.max(48, Math.floor((width * height) / 14500)));
+      const isCompact = width < 640;
+      const targetCount = isCompact
+        ? Math.min(46, Math.max(26, Math.floor((width * height) / 11500)))
+        : Math.min(110, Math.max(48, Math.floor((width * height) / 14500)));
       while (flakes.length < targetCount) {
         flakes.push(createFlake(true));
       }
@@ -207,9 +210,11 @@
           ctx.lineWidth = 1.05;
           drawCrystal(ctx, f.radius);
         } else {
-          // Soft luminous snowflake dot with faint shadow for contrast on cream paper
-          ctx.shadowColor = 'rgba(23, 63, 53, 0.24)';
-          ctx.shadowBlur = 4;
+          // Soft luminous snowflake dot without costly per-frame shadowBlur on mobile GPUs
+          ctx.fillStyle = 'rgba(23, 63, 53, 0.14)';
+          ctx.beginPath();
+          ctx.arc(0, 0, f.radius + 0.9, 0, Math.PI * 2);
+          ctx.fill();
           ctx.fillStyle = '#fffdfa';
           ctx.beginPath();
           ctx.arc(0, 0, f.radius, 0, Math.PI * 2);

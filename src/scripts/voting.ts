@@ -34,6 +34,8 @@ export function initVoting(root: HTMLElement) {
   const back = root.querySelector<HTMLButtonElement>('[data-back]')!;
   const edit = root.querySelector<HTMLButtonElement>('[data-edit]')!;
   const personError = root.querySelector<HTMLElement>('[data-person-error]')!;
+  const votedNotice = root.querySelector<HTMLElement>('[data-voted-notice]')!;
+  const votedName = root.querySelector<HTMLElement>('[data-voted-name]')!;
   const datesError = root.querySelector<HTMLElement>('[data-dates-error]')!;
   const summary = root.querySelector<HTMLElement>('[data-selection]')!;
   const confirmedDates = root.querySelector<HTMLUListElement>('[data-confirmed-dates]')!;
@@ -76,7 +78,21 @@ export function initVoting(root: HTMLElement) {
   function getSelectedPerson() {
     const selected = personInputs.find((input) => input.checked);
     if (!selected) return null;
-    return { id: selected.value, name: selected.dataset.personName ?? selected.value };
+    return {
+      id: selected.value,
+      name: selected.dataset.personName ?? selected.value,
+      input: selected,
+    };
+  }
+
+  function syncVotedNotice() {
+    const selected = getSelectedPerson();
+    const hasVoted = selected?.input.dataset.voted === 'true';
+    votedNotice.hidden = !hasVoted;
+    if (hasVoted && selected) votedName.textContent = selected.name;
+    next.classList.toggle('button--primary', !hasVoted);
+    next.classList.toggle('button--outline', hasVoted);
+    next.textContent = hasVoted ? 'Modificar mi disponibilidad' : 'Continuar';
   }
 
   function readSelection(): Selection {
@@ -106,7 +122,10 @@ export function initVoting(root: HTMLElement) {
     updateSummary();
   });
 
-  personFields.addEventListener('change', () => showError(personError));
+  personFields.addEventListener('change', () => {
+    showError(personError);
+    syncVotedNotice();
+  });
   personForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (next.disabled) return;
@@ -127,6 +146,7 @@ export function initVoting(root: HTMLElement) {
           `/api/disponibilidad?persona=${encodeURIComponent(personId)}`,
           'No hemos podido cargar tu disponibilidad. Vuelve a intentarlo.',
         );
+        if (vote) selectedPerson.input.dataset.voted = 'true';
         selection = { dateIds: vote?.dateIds ?? [], unavailable: vote?.dateIds.length === 0 };
         drafts.set(personId, selection);
       }
@@ -139,11 +159,14 @@ export function initVoting(root: HTMLElement) {
       showError(personError, (error as Error).message);
     } finally {
       next.disabled = personFields.disabled = false;
-      next.textContent = 'Continuar';
+      syncVotedNotice();
     }
   });
 
-  back.addEventListener('click', () => showStep(1));
+  back.addEventListener('click', () => {
+    syncVotedNotice();
+    showStep(1);
+  });
   edit.addEventListener('click', () => showStep(2));
 
   datesForm.addEventListener('submit', async (event) => {
@@ -172,6 +195,8 @@ export function initVoting(root: HTMLElement) {
         body: JSON.stringify({ personId, dateIds }),
       });
       if (!vote || vote.personId !== personId) throw new Error(errorMessage);
+      selectedPerson.input.dataset.voted = 'true';
+      syncVotedNotice();
 
       confirmedName.textContent = selectedPerson.name;
       const labels = vote.dateIds.length ? vote.dateIds.map(shortDate) : [unavailableText];
@@ -190,4 +215,5 @@ export function initVoting(root: HTMLElement) {
   });
 
   next.disabled = false;
+  syncVotedNotice();
 }

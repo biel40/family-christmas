@@ -5,19 +5,27 @@ import Icon from './Icon.astro';
 import PersonSelector from './PersonSelector.astro';
 import VotingConfirmation from './VotingConfirmation.astro';
 import VotingStepper from './VotingStepper.astro';
+
+interface Props {
+  votedIds?: string[];
+}
+
+const { votedIds = [] } = Astro.props;
 ---
 
 <div class="content voting" data-voting>
   <VotingStepper />
   <div class="paper sheet">
     <div data-panel="1">
-      <PersonSelector />
+      <PersonSelector votedIds={votedIds} />
     </div>
 
     <form data-panel="2" data-dates-form aria-labelledby="dates-title" hidden>
       <div class="dates-heading">
-        <span class="section-icon"><Icon name="calendar" size={23} /></span>
-        <h2 class="section-title" id="dates-title" tabindex="-1">¿Qué días te vienen bien?</h2>
+        <div class="heading-lockup">
+          <span class="section-icon"><Icon name="calendar" size={23} /></span>
+          <h2 class="section-title" id="dates-title" tabindex="-1">¿Qué días te vienen bien?</h2>
+        </div>
         <p class="description">Puedes seleccionar varias fechas.</p>
       </div>
       <fieldset data-date-fields>
@@ -30,11 +38,13 @@ import VotingStepper from './VotingStepper.astro';
           <span>Ninguna de estas fechas me viene bien</span>
         </label>
       </fieldset>
-      <p class="selection" data-selection role="status">Aún no has seleccionado fechas.</p>
-      <p class="error" data-dates-error role="alert" hidden></p>
-      <div class="actions">
-        <button class="button button--plain" type="button" data-back>Volver</button>
-        <button class="button button--primary save" type="submit" data-save>Confirmar mi disponibilidad</button>
+      <div class="sticky-dock">
+        <p class="selection" data-selection role="status">Aún no has seleccionado fechas.</p>
+        <p class="error" data-dates-error role="alert" hidden></p>
+        <div class="actions">
+          <button class="button button--outline back-btn" type="button" data-back>Volver</button>
+          <button class="button button--primary save" type="submit" data-save>Confirmar mi disponibilidad</button>
+        </div>
       </div>
     </form>
 
@@ -57,17 +67,20 @@ import VotingStepper from './VotingStepper.astro';
 </script>
 
 <style>
-  .voting { margin-block: clamp(1.5rem, 5vw, 2.6rem) clamp(2rem, 7vw, 4rem); }
+  .voting {
+    --sheet-pad: clamp(1rem, 4.5vw, 2.25rem);
+    margin-block: clamp(1.15rem, 4.5vw, 2.4rem) clamp(1.75rem, 6vw, 4rem);
+  }
   .sheet {
-    padding: clamp(1.125rem, 5vw, 2.25rem);
-    overflow: hidden;
+    padding: var(--sheet-pad);
+    overflow: clip;
   }
   [data-panel]:not([hidden]) { animation: panel-in-forward 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
   [data-voting][data-direction="backward"] [data-panel]:not([hidden]) {
     animation-name: panel-in-backward;
   }
-  .dates-heading { margin-bottom: var(--space-5); }
-  .dates-heading .section-icon { margin-bottom: var(--space-3); }
+  .dates-heading { margin-bottom: var(--space-4); }
+  .heading-lockup { display: grid; gap: var(--space-3); }
   .date-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -77,25 +90,56 @@ import VotingStepper from './VotingStepper.astro';
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    min-height: 3rem;
-    margin-top: var(--space-4);
+    min-height: 3.1rem;
+    margin-top: var(--space-3);
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--line-strong);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
+    background: var(--paper);
     font-size: .9375rem;
-    line-height: 1.4;
+    line-height: 1.35;
     cursor: pointer;
+    transition: background-color var(--ease), border-color var(--ease);
   }
   .none-option:has(input:checked) { background: var(--fir-light); border-color: var(--fir); }
   .none-option input { margin: 0; width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--fir); }
-  .selection { margin-top: var(--space-4); color: var(--muted); font-size: .9rem; }
+  .sticky-dock { margin-top: var(--space-4); }
+  .selection { color: var(--muted); font-size: .875rem; line-height: 1.4; }
   .error { margin-top: var(--space-3); }
-  .actions { display: flex; flex-wrap: wrap-reverse; gap: var(--space-2); margin-top: var(--space-5); }
-  .save { flex: 1 1 14.5rem; min-height: 3rem; }
+  .actions { display: flex; flex-wrap: wrap-reverse; gap: var(--space-2); margin-top: var(--space-4); }
+  .save { flex: 1 1 14.5rem; min-height: 3.1rem; }
   @media (min-width: 37.5rem) { .date-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 44rem) {
+    .heading-lockup {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .heading-lockup .section-icon {
+      inline-size: 2.4rem;
+      block-size: 2.4rem;
+    }
+    .sticky-dock {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      margin: var(--space-4) calc(var(--sheet-pad) * -1) calc(var(--sheet-pad) * -1);
+      padding: .85rem var(--sheet-pad) calc(.85rem + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 253, 250, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(222, 216, 203, 0.85);
+      box-shadow: var(--shadow-sticky);
+    }
+    .actions {
+      flex-wrap: nowrap;
+      margin-top: .65rem;
+    }
+    .back-btn { flex: 0 0 auto; padding-inline: var(--space-3); }
+    .save { flex: 1 1 auto; font-size: .9rem; padding-inline: var(--space-3); }
+  }
   @media (max-width: 30rem) {
-    .date-grid { gap: var(--space-2); }
-    .actions > * { width: 100%; }
+    .date-grid { gap: .625rem; }
   }
   @keyframes panel-in-forward {
     from { opacity: 0; transform: translateX(22px) scale(0.99); }

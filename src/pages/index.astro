@@ -10,5 +10,5 @@ const votes = await listVotes().catch(() => []);
 
 <ChristmasLayout>
   <ChristmasHeader participated={votes.length} />
-  <VotingForm />
+  <VotingForm votedIds={votes.map(({ personId }) => personId)} />
 </ChristmasLayout>

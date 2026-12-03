@@ -21,15 +21,30 @@ import Icon from './Icon.astro';
 </div>
 
 <script>
+  declare global {
+    interface Window {
+      __christmasIntroPlayed?: boolean;
+    }
+  }
+
   function runIntro() {
     const intro = document.getElementById('christmas-intro');
-    if (!intro || intro.dataset.done === 'true') return;
-    intro.dataset.done = 'true';
+    if (!intro) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      intro.remove();
+    if (
+      window.__christmasIntroPlayed ||
+      intro.dataset.done === 'true' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      window.__christmasIntroPlayed = true;
+      intro.dataset.done = 'true';
+      intro.classList.add('is-finished');
+      intro.hidden = true;
       return;
     }
+
+    window.__christmasIntroPlayed = true;
+    intro.dataset.done = 'true';
 
     // Trigger curtain opening shortly after first paint
     requestAnimationFrame(() => {
@@ -40,23 +55,30 @@ import Icon from './Icon.astro';
 
       setTimeout(() => {
         intro.classList.add('is-finished');
-        intro.remove();
+        intro.hidden = true;
       }, 1450);
     });
   }
 
   runIntro();
+  document.addEventListener('astro:after-swap', runIntro);
+  document.addEventListener('astro:page-load', runIntro);
 </script>
 
 <style>
   .christmas-intro {
     position: fixed;
     inset: 0;
+    height: 100dvh;
     z-index: 60;
     display: grid;
     place-items: center;
     pointer-events: none;
     overflow: hidden;
+  }
+
+  .christmas-intro.is-finished {
+    display: none;
   }
 
   .curtain {
