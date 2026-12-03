@@ -22,6 +22,7 @@ export const family: FamilyMember[] = [
   { id: 'biel_hijo', name: 'Biel (hijo)', photo: '/assets/Biel (hijo).png', photoPosition: '50% 18%' },
   { id: 'predina_danita', name: 'Predina Danita', photo: '/assets/predina-danita.jpg', photoPosition: '50% 26%' },
   { id: 'jaime_adulto', name: 'Jaime (padre)', photo: '/assets/jaime-adulto.jpg', photoPosition: '50% 8%' },
+  { id: 'tonyi', name: 'Tonyi', photo: '/assets/Tonyi.jpg', photoPosition: '50% 14%' },
 ];
 
 export interface MeetingDate {
