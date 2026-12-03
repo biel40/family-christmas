@@ -23,40 +23,51 @@ import Icon from './Icon.astro';
 <script>
   declare global {
     interface Window {
-      __christmasIntroPlayed?: boolean;
+      __christmasIntroState?: 'playing' | 'done';
     }
   }
+
+  const HOLD_MS = 1100;
+  const FINISH_MS = 2250;
 
   function runIntro() {
     const intro = document.getElementById('christmas-intro');
     if (!intro) return;
 
-    if (
-      window.__christmasIntroPlayed ||
-      intro.dataset.done === 'true' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      window.__christmasIntroPlayed = true;
-      intro.dataset.done = 'true';
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.__christmasIntroState = 'done';
+      intro.dataset.state = 'done';
       intro.classList.add('is-finished');
       intro.hidden = true;
       return;
     }
 
-    window.__christmasIntroPlayed = true;
-    intro.dataset.done = 'true';
+    if (window.__christmasIntroState === 'playing' || intro.dataset.state === 'playing') {
+      return;
+    }
 
-    // Trigger curtain opening shortly after first paint
+    if (window.__christmasIntroState === 'done' || intro.dataset.state === 'done') {
+      intro.classList.add('is-finished');
+      intro.hidden = true;
+      return;
+    }
+
+    window.__christmasIntroState = 'playing';
+    intro.dataset.state = 'playing';
+
+    // Hold curtains closed so the intro emblem is clearly visible before opening
     requestAnimationFrame(() => {
       setTimeout(() => {
         intro.classList.add('is-opening');
         window.__triggerChristmasBurst?.(window.innerWidth / 2, window.innerHeight * 0.44);
-      }, 420);
+      }, HOLD_MS);
 
       setTimeout(() => {
+        window.__christmasIntroState = 'done';
+        intro.dataset.state = 'done';
         intro.classList.add('is-finished');
         intro.hidden = true;
-      }, 1450);
+      }, FINISH_MS);
     });
   }
 
@@ -89,7 +100,7 @@ import Icon from './Icon.astro';
     background:
       radial-gradient(circle at 50% 45%, rgba(197, 165, 114, 0.14), transparent 58%),
       linear-gradient(180deg, #10352c 0%, #173f35 55%, #10352c 100%);
-    transition: transform 920ms cubic-bezier(0.76, 0, 0.24, 1);
+    transition: transform 1050ms cubic-bezier(0.76, 0, 0.24, 1);
     will-change: transform;
   }
 
