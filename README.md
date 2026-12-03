@@ -1,43 +1,27 @@
-# Astro Starter Kit: Minimal
+# Navidad en Familia
+
+Aplicación en Astro para consultar la disponibilidad familiar en las Navidades de 2026.
+
+## Desarrollo
 
 ```sh
-npm create astro@latest -- --template minimal
+npm ci
+npm run dev -- --background
+npm run astro -- dev status
+npm run astro -- dev logs
+npm run astro -- dev stop
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+npm run check
+npm run build
+node dist/server/entry.mjs
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+La compilación usa el adaptador de Node.js porque la votación y los resultados consultan el servidor.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Datos de prueba
 
-Any static assets, like images, can be placed in the `public/` directory.
+La edición, los nombres de ejemplo y las fechas se definen en `src/data/christmas.ts`. La base de datos empieza vacía. Cada voto de prueba se guarda en `.data/demo.sqlite` y se actualiza al volver a enviar la disponibilidad de ese nombre. Se puede indicar otro archivo con la variable `CHRISTMAS_DB_PATH`.
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+`src/server/vote-store.ts` contiene las operaciones de lectura y escritura que puede reemplazar un futuro servicio de Supabase. Si se aloja la prueba, la ruta de SQLite debe estar en un volumen persistente con permisos de escritura. La selección de un nombre sirve para identificar el voto de prueba. El acceso a datos familiares reales requerirá medidas de acceso en el alojamiento.

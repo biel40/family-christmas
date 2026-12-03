@@ -1,0 +1,66 @@
+---
+import { edition, type MeetingDate } from '../data/christmas';
+import { dateParts } from '../lib/dates';
+import Icon from './Icon.astro';
+
+interface Props {
+  date: MeetingDate;
+}
+
+const { date } = Astro.props;
+const { day, month, weekday, year, label } = dateParts(date.id);
+---
+
+<label class="date-option">
+  <input class="sr-only" type="checkbox" name="fechas" value={date.id} />
+  <span class="date-card">
+    <span class="sr-only">{label}{date.occasion && `, ${date.occasion}`}</span>
+    <span class="mark"><Icon name="check" size={14} /></span>
+    <time datetime={date.id} aria-hidden="true">
+      <span class="day">{day}</span>
+      <span class="month">{month}{Number(year) !== edition.year && ` ${year}`}</span>
+      <span class="weekday">{weekday}</span>
+    </time>
+    {date.occasion && <span class="occasion" aria-hidden="true">{date.occasion}</span>}
+  </span>
+</label>
+
+<style>
+  .date-option { display: flex; position: relative; cursor: pointer; }
+  .date-card {
+    display: block;
+    position: relative;
+    width: 100%;
+    padding: var(--space-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    line-height: 1.35;
+    transition: background-color var(--ease), border-color var(--ease), scale var(--ease);
+  }
+  .date-option:hover .date-card { background: #f5f7ef; }
+  input:checked + .date-card {
+    border-color: var(--fir);
+    box-shadow: inset 0 0 0 1px var(--fir);
+    background: var(--fir-light);
+  }
+  input:focus-visible + .date-card { outline: 3px solid var(--burgundy); outline-offset: 3px; }
+  .date-option:active .date-card { scale: .98; }
+  time { display: grid; }
+  .day { font: 700 2.75rem/.9 var(--font-display); color: var(--fir); }
+  .month { margin-top: var(--space-1); font-size: .875rem; font-weight: 700; }
+  .weekday { margin-top: var(--space-2); color: var(--muted); font-size: .875rem; text-transform: capitalize; }
+  .occasion { display: block; color: var(--burgundy); font-size: .875rem; font-weight: 600; }
+  .mark {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    color: transparent;
+  }
+  input:checked + .date-card .mark { color: var(--paper); background: var(--fir); border-color: var(--fir); }
+</style>

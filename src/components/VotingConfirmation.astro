@@ -1,0 +1,76 @@
+---
+import Icon from './Icon.astro';
+---
+
+<section class="confirmation" aria-labelledby="confirmation-title" data-panel="3" hidden>
+  <div class="celebration" aria-hidden="true">
+    <span class="spark spark--one"><Icon name="star" size={16} /></span>
+    <span class="spark spark--two"><Icon name="star" size={12} /></span>
+    <span class="spark spark--three"><Icon name="star" size={20} /></span>
+    <span class="spark spark--four"><Icon name="star" size={12} /></span>
+    <div class="seal"><Icon name="check" size={32} /></div>
+  </div>
+  <h2 class="section-title" id="confirmation-title" tabindex="-1">¡Gracias, <span data-confirmed-name></span>!</h2>
+  <p class="description">Tu disponibilidad ha quedado registrada</p>
+  <ul class="confirmed-dates" role="list" aria-label="Disponibilidad registrada" data-confirmed-dates></ul>
+  <div class="actions">
+    <a class="button button--primary" href="/resultados"><Icon name="chart" size={19} /> Ver resultados</a>
+    <button class="button button--outline" type="button" data-edit>Modificar mi disponibilidad</button>
+  </div>
+</section>
+
+<style>
+  .confirmation { text-align: center; }
+  .celebration {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 10rem;
+    min-height: 5.25rem;
+    margin: 0 auto var(--space-3);
+  }
+  .seal {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    aspect-ratio: 1;
+    border: 1px solid #b8cdb8;
+    outline: 1px solid #dce5d8;
+    outline-offset: 4px;
+    border-radius: 50%;
+    background: var(--fir-light);
+    color: var(--fir);
+    animation: seal-in 480ms cubic-bezier(.2, .75, .3, 1.3) both;
+  }
+  .spark {
+    position: absolute;
+    color: var(--gold-ink);
+    animation: twinkle 650ms ease-out both;
+  }
+  .spark--one { top: 14%; left: 9%; }
+  .spark--two { bottom: 17%; left: 3%; animation-delay: 80ms; }
+  .spark--three { top: 5%; right: 7%; animation-delay: 110ms; }
+  .spark--four { bottom: 15%; right: 1%; animation-delay: 150ms; }
+  .confirmed-dates {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    padding: 0;
+    margin: var(--space-5) 0;
+    color: var(--fir);
+  }
+  .confirmed-dates :global(li) {
+    padding: .3rem var(--space-3);
+    border: 1px solid #d5dfd1;
+    border-radius: var(--pill);
+    background: var(--fir-light);
+    font-weight: 550;
+    font-size: .875rem;
+  }
+  .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--space-2); }
+  @media (max-width: 35rem) { .actions > * { width: 100%; } }
+  @keyframes seal-in { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
+  @keyframes twinkle { from { opacity: 0; scale: .25; } to { opacity: .8; scale: 1; } }
+</style>

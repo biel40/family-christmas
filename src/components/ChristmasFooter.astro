@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  year: number;
+  demo: boolean;
+}
+const { year, demo } = Astro.props;
+---
+
+<footer class="content site-footer">
+  <p class="edition"><Icon name="pine" size={16} /> Navidad en Familia <span aria-hidden="true">·</span> {year}</p>
+  {demo && <p class="demo"><Icon name="info" size={16} /> Versión de prueba con nombres de ejemplo</p>}
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--line);
+    font-size: .8125rem;
+    color: var(--muted);
+  }
+  .edition, .demo { display: flex; align-items: center; gap: var(--space-2); }
+  .edition { color: var(--fir); font-weight: 650; }
+  @media (max-width: 35rem) { .site-footer { justify-content: center; } }
+</style>

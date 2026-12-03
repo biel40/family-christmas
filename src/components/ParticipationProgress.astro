@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  participated: number;
+  total: number;
+}
+
+const { participated, total } = Astro.props;
+const percent = total ? Math.round((participated / total) * 100) : 0;
+---
+
+<section class="paper participation" aria-labelledby="participation-title">
+  <div class="participation-heading">
+    <span class="section-icon"><Icon name="group" size={23} /></span>
+    <div>
+      <h2 id="participation-title">Participación familiar</h2>
+      <p class="description"><strong>{participated} de {total}</strong> familiares {participated === 1 ? 'ha' : 'han'} respondido</p>
+    </div>
+    <span class="percentage" aria-hidden="true">{percent}%</span>
+  </div>
+  <progress aria-label="Participación familiar" value={participated} max={total || 1}></progress>
+</section>
+
+<style>
+  .participation { padding: clamp(1.125rem, 3.5vw, var(--space-5)); }
+  .participation-heading {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  h2 { color: var(--fir); font-size: clamp(1.65rem, 4vw, 2.1rem); }
+  .description { font-size: .875rem; margin-top: var(--space-1); }
+  .percentage { color: var(--fir); font-weight: 700; font-size: .9375rem; }
+  progress { margin-top: var(--space-4); }
+  @media (max-width: 24rem) {
+    .section-icon { display: none; }
+    .participation-heading { grid-template-columns: 1fr auto; }
+  }
+</style>

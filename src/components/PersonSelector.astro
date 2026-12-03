@@ -1,0 +1,51 @@
+---
+import { edition, family } from '../data/christmas';
+import Icon from './Icon.astro';
+---
+
+<form data-person-form aria-labelledby="person-title">
+  <span class="section-icon"><Icon name="person" size={23} /></span>
+  <h2 class="section-title" id="person-title" tabindex="-1">¿Quién eres?</h2>
+  <p class="description">{edition.demo ? 'Elige un nombre de ejemplo.' : 'Elige tu nombre para indicar qué días te vienen bien.'}</p>
+  <label for="person">Tu nombre</label>
+  <div class="select-wrap">
+    <select id="person" name="persona" required>
+      <option value="" selected disabled>Selecciona tu nombre</option>
+      {family.map(({ id, name }) => <option value={id}>{name}</option>)}
+    </select>
+    <span class="select-arrow"><Icon name="chevron" size={20} /></span>
+  </div>
+  <p class="error" data-person-error role="alert" hidden></p>
+  <button type="submit" class="button button--primary continue" data-continue disabled>Continuar</button>
+  <noscript><p class="error">Activa JavaScript en tu navegador para enviar tu disponibilidad.</p></noscript>
+</form>
+
+<style>
+  form { display: grid; }
+  .section-icon { margin-bottom: var(--space-3); }
+  label { margin: var(--space-5) 0 var(--space-2); font-weight: 650; font-size: .9375rem; }
+  .select-wrap { position: relative; }
+  select {
+    appearance: none;
+    min-height: 3.375rem;
+    width: 100%;
+    padding: .6rem 2.65rem .6rem var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  select:invalid { color: var(--muted); }
+  select option { color: var(--ink); }
+  .select-arrow {
+    pointer-events: none;
+    position: absolute;
+    right: var(--space-4);
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--fir);
+  }
+  .continue { margin-top: var(--space-4); min-height: 3.375rem; }
+  .error { margin-top: var(--space-3); }
+</style>

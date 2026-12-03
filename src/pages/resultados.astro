@@ -1,0 +1,35 @@
+---
+import ChristmasHeader from '../components/ChristmasHeader.astro';
+import VotingResults from '../components/VotingResults.astro';
+import ChristmasLayout from '../layouts/ChristmasLayout.astro';
+import { summarizeVotes } from '../lib/votes';
+import { listVotes } from '../server/vote-store';
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+let results;
+try {
+  results = summarizeVotes(await listVotes());
+} catch (error) {
+  console.error('Error al consultar los resultados:', error);
+  Astro.response.status = 503;
+}
+---
+
+<ChristmasLayout results>
+  <ChristmasHeader results />
+  <div class="content results-content">
+    {results ? <VotingResults {results} /> : (
+      <div class="paper load-error">
+        <h2 class="section-title">Resultados no disponibles</h2>
+        <p class="description">No hemos podido cargar las respuestas.</p>
+        <a class="button button--primary" href="/resultados">Volver a intentar</a>
+      </div>
+    )}
+  </div>
+</ChristmasLayout>
+
+<style>
+  .results-content { margin-block: clamp(1.5rem, 5vw, 2.6rem) clamp(2rem, 7vw, 4rem); }
+  .load-error { padding: clamp(1.125rem, 5vw, 2.25rem); }
+  .load-error .button { margin-top: var(--space-4); }
+</style>

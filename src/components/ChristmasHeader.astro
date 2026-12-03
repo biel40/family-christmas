@@ -1,0 +1,127 @@
+---
+import { edition, family } from '../data/christmas';
+import Icon from './Icon.astro';
+
+interface Props {
+  results?: boolean;
+  participated?: number;
+}
+
+const { results = false, participated = 0 } = Astro.props;
+---
+
+<section class:list={['hero', { 'hero--results': results }]} aria-labelledby="page-title">
+  <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <img class="botanical botanical--left" src="/botanica.svg" width="320" height="308" alt="" />
+  <img class="botanical botanical--right" src="/botanica.svg" width="320" height="308" alt="" />
+  <div class="hero-copy">
+    <div class="ornament" aria-hidden="true"><Icon name="star" size={23} /></div>
+    <p class="year">Navidades {edition.year}</p>
+    <h1 id="page-title">{results ? 'Disponibilidad familiar' : 'Navidad en Familia'}</h1>
+    <p class="tagline">{results ? 'Consulta qué días le vienen bien a la familia' : 'Encontremos el mejor día para estar juntos'}</p>
+    {!results && participated > 0 && (
+      <a href="/resultados" class="participation">
+        <Icon name="group" size={17} /> {participated} de {family.length} {participated === 1 ? 'ha' : 'han'} respondido{edition.demo ? ' en la prueba' : ''}
+      </a>
+    )}
+  </div>
+</section>
+
+<style>
+  .hero {
+    isolation: isolate;
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 19.25rem;
+    padding: var(--space-6) clamp(1.5rem, 11vw, 8rem);
+    overflow: hidden;
+    color: var(--cream);
+    background: var(--fir);
+    text-align: center;
+  }
+  .hero--results { min-height: 16.25rem; }
+  .frame {
+    position: absolute;
+    inset: .875rem;
+    border: 1px solid #c5a57262;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .frame i {
+    position: absolute;
+    inline-size: .34rem;
+    block-size: .34rem;
+    background: var(--gold);
+    rotate: 45deg;
+  }
+  .frame i:nth-child(1) { top: -.17rem; left: -.17rem; }
+  .frame i:nth-child(2) { top: -.17rem; right: -.17rem; }
+  .frame i:nth-child(3) { bottom: -.17rem; left: -.17rem; }
+  .frame i:nth-child(4) { bottom: -.17rem; right: -.17rem; }
+  .botanical {
+    position: absolute;
+    z-index: -1;
+    width: clamp(11rem, 27vw, 26rem);
+    height: auto;
+    pointer-events: none;
+  }
+  .botanical--left { left: min(1.2vw, 1rem); bottom: -1rem; }
+  .botanical--right { right: min(1.2vw, 1rem); top: -1rem; transform: rotate(180deg); }
+  .hero-copy { width: 100%; }
+  .ornament {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--gold);
+    margin-bottom: var(--space-3);
+  }
+  .ornament::before, .ornament::after {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: currentColor;
+    opacity: .7;
+  }
+  .year {
+    color: #e6d3ac;
+    font-weight: 650;
+    font-size: .8125rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    margin-bottom: var(--space-2);
+  }
+  h1 { font-size: clamp(3.15rem, 7vw, 6.15rem); line-height: .96; text-wrap: balance; }
+  .hero--results h1 { font-size: clamp(3rem, 6.3vw, 5rem); }
+  .tagline {
+    margin-top: var(--space-4);
+    color: #eee9dc;
+    font-size: clamp(.9375rem, 2.4vw, 1.125rem);
+    text-wrap: balance;
+  }
+  .participation {
+    min-height: var(--touch);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    color: var(--cream);
+    font-size: .875rem;
+    text-underline-offset: .2em;
+  }
+  .participation:focus-visible { outline-color: var(--gold); }
+  @media (max-width: 44rem) {
+    .hero { min-height: 14rem; padding-block: 1.4rem; }
+    .frame { inset: .625rem; }
+    .ornament { margin-bottom: var(--space-2); }
+    .tagline { margin-top: var(--space-3); }
+    .botanical { opacity: .54; }
+    .botanical--left { left: -5.2rem; bottom: -2.35rem; }
+    .botanical--right { right: -5.2rem; top: -2.35rem; }
+  }
+  @media (max-width: 30rem) {
+    h1 { font-size: clamp(2.7rem, 11.5vw, 3.15rem); }
+    .hero--results h1 { font-size: clamp(2.5rem, 10.5vw, 3rem); }
+  }
+</style>

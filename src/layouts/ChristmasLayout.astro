@@ -1,0 +1,94 @@
+---
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { edition } from '../data/christmas';
+import ChristmasFooter from '../components/ChristmasFooter.astro';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  results?: boolean;
+}
+
+const { results = false } = Astro.props;
+const title = results ? 'Resultados · Navidad en Familia' : 'Navidad en Familia';
+const description = 'Encontremos el mejor día para estar juntos';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#173F35" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="es_ES" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link button button--outline" href="#contenido">Saltar al contenido</a>
+    <header class="masthead">
+      <div class="wrap masthead-inner">
+        <a class="brand" href="/">
+          <span class="emblem"><Icon name="pine" size={23} /></span>
+          <span>Navidad en Familia</span>
+        </a>
+        <nav aria-label="Navegación principal">
+          <a class="button button--outline nav-link" href={results ? '/' : '/resultados'}>
+            <Icon name={results ? 'calendar' : 'chart'} size={18} />
+            <span>{results ? 'Votar' : 'Resultados'}</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <ChristmasFooter year={edition.year} demo={edition.demo} />
+  </body>
+</html>
+
+<style>
+  .masthead { background: var(--paper); }
+  .masthead-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 4.25rem;
+    padding-block: var(--space-2);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--touch);
+    font: 700 1.5rem/1 var(--font-display);
+    letter-spacing: -.02em;
+    text-decoration: none;
+  }
+  .emblem {
+    display: grid;
+    place-items: center;
+    width: 2.35rem;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--fir-light);
+    border: 1px solid #cdd9ca;
+  }
+  .nav-link {
+    padding-inline: var(--space-3);
+    font-size: .875rem;
+  }
+  @media (max-width: 30rem) {
+    .masthead-inner { min-height: 3.875rem; }
+    .brand { font-size: 1.24rem; gap: var(--space-2); }
+    .emblem { width: 2rem; }
+    .nav-link { gap: .3rem; padding-inline: var(--space-2); }
+  }
+</style>
