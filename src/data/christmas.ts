@@ -3,7 +3,13 @@ export const edition = {
   demo: true,
 };
 
-export const family = [
+export interface FamilyMember {
+  id: string;
+  name: string;
+  photo?: string;
+}
+
+export const family: FamilyMember[] = [
   { id: 'neus', name: 'Neus' },
   { id: 'miguel', name: 'Miguel' },
   { id: 'jaume', name: 'Jaume' },
@@ -13,7 +19,7 @@ export const family = [
   { id: 'maria_esperanza', name: 'Maria Esperanza' },
   { id: 'biel_padre', name: 'Biel (padre)' },
   { id: 'biel_hijo', name: 'Biel (hijo)' },
-  { id: 'predina_danita', name: 'Predina Danita' }
+  { id: 'predina_danita', name: 'Predina Danita' },
 ];
 
 export interface MeetingDate {

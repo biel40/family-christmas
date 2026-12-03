@@ -24,7 +24,8 @@ async function requestVote(url: string, errorMessage: string, options?: RequestI
 export function initVoting(root: HTMLElement) {
   const personForm = root.querySelector<HTMLFormElement>('[data-person-form]')!;
   const datesForm = root.querySelector<HTMLFormElement>('[data-dates-form]')!;
-  const person = personForm.querySelector<HTMLSelectElement>('select')!;
+  const personFields = personForm.querySelector<HTMLFieldSetElement>('[data-person-fields]')!;
+  const personInputs = [...personFields.querySelectorAll<HTMLInputElement>('input[name="persona"]')];
   const dateFields = datesForm.querySelector<HTMLFieldSetElement>('[data-date-fields]')!;
   const dateInputs = [...dateFields.querySelectorAll<HTMLInputElement>('[name="fechas"]')];
   const none = dateFields.querySelector<HTMLInputElement>('[name="ninguna"]')!;
@@ -59,6 +60,12 @@ export function initVoting(root: HTMLElement) {
     element.textContent = message;
   }
 
+  function getSelectedPerson() {
+    const selected = personInputs.find((input) => input.checked);
+    if (!selected) return null;
+    return { id: selected.value, name: selected.dataset.personName ?? selected.value };
+  }
+
   function readSelection(): Selection {
     return {
       dateIds: dateInputs.filter((input) => input.checked).map((input) => input.value),
@@ -80,18 +87,25 @@ export function initVoting(root: HTMLElement) {
     } else if (event.target !== none && event.target.checked) {
       none.checked = false;
     }
-    drafts.set(person.value, readSelection());
+    const selectedPerson = getSelectedPerson();
+    if (selectedPerson) drafts.set(selectedPerson.id, readSelection());
     showError(datesError);
     updateSummary();
   });
 
-  person.addEventListener('change', () => showError(personError));
+  personFields.addEventListener('change', () => showError(personError));
   personForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (!person.value || next.disabled) return;
-    const personId = person.value;
+    if (next.disabled) return;
+    const selectedPerson = getSelectedPerson();
+    if (!selectedPerson) {
+      showError(personError, 'Selecciona quién eres para continuar.');
+      personInputs[0]?.focus();
+      return;
+    }
+    const personId = selectedPerson.id;
     showError(personError);
-    next.disabled = person.disabled = true;
+    next.disabled = personFields.disabled = true;
     next.textContent = 'Cargando…';
     try {
       let selection = drafts.get(personId);
@@ -111,7 +125,7 @@ export function initVoting(root: HTMLElement) {
     } catch (error) {
       showError(personError, (error as Error).message);
     } finally {
-      next.disabled = person.disabled = false;
+      next.disabled = personFields.disabled = false;
       next.textContent = 'Continuar';
     }
   });
@@ -128,7 +142,12 @@ export function initVoting(root: HTMLElement) {
       dateInputs[0]?.focus();
       return;
     }
-    const personId = person.value;
+    const selectedPerson = getSelectedPerson();
+    if (!selectedPerson) {
+      showStep(1);
+      return;
+    }
+    const personId = selectedPerson.id;
     const errorMessage = 'No hemos podido guardar tu disponibilidad. Vuelve a intentarlo.';
     showError(datesError);
     save.disabled = back.disabled = dateFields.disabled = true;
@@ -141,7 +160,7 @@ export function initVoting(root: HTMLElement) {
       });
       if (!vote || vote.personId !== personId) throw new Error(errorMessage);
 
-      confirmedName.textContent = person.selectedOptions[0].textContent;
+      confirmedName.textContent = selectedPerson.name;
       const labels = vote.dateIds.length ? vote.dateIds.map(shortDate) : [unavailableText];
       confirmedDates.replaceChildren(...labels.map((label) => {
         const item = document.createElement('li');
