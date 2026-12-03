@@ -45,14 +45,27 @@ import VotingStepper from './VotingStepper.astro';
 <script>
   import { initVoting } from '../scripts/voting';
 
-  const root = document.querySelector<HTMLElement>('[data-voting]');
-  if (root) initVoting(root);
+  function mountVoting() {
+    const root = document.querySelector<HTMLElement>('[data-voting]');
+    if (!root || root.dataset.votingInit === 'true') return;
+    root.dataset.votingInit = 'true';
+    initVoting(root);
+  }
+
+  mountVoting();
+  document.addEventListener('astro:page-load', mountVoting);
 </script>
 
 <style>
   .voting { margin-block: clamp(1.5rem, 5vw, 2.6rem) clamp(2rem, 7vw, 4rem); }
-  .sheet { padding: clamp(1.125rem, 5vw, 2.25rem); }
-  [data-panel]:not([hidden]) { animation: panel-in 220ms ease-out both; }
+  .sheet {
+    padding: clamp(1.125rem, 5vw, 2.25rem);
+    overflow: hidden;
+  }
+  [data-panel]:not([hidden]) { animation: panel-in-forward 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  [data-voting][data-direction="backward"] [data-panel]:not([hidden]) {
+    animation-name: panel-in-backward;
+  }
   .dates-heading { margin-bottom: var(--space-5); }
   .dates-heading .section-icon { margin-bottom: var(--space-3); }
   .date-grid {
@@ -84,5 +97,12 @@ import VotingStepper from './VotingStepper.astro';
     .date-grid { gap: var(--space-2); }
     .actions > * { width: 100%; }
   }
-  @keyframes panel-in { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes panel-in-forward {
+    from { opacity: 0; transform: translateX(22px) scale(0.99); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes panel-in-backward {
+    from { opacity: 0; transform: translateX(-22px) scale(0.99); }
+    to { opacity: 1; transform: none; }
+  }
 </style>

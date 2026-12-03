@@ -1,10 +1,13 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/cormorant-garamond';
 import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { edition } from '../data/christmas';
 import ChristmasFooter from '../components/ChristmasFooter.astro';
+import ChristmasIntro from '../components/ChristmasIntro.astro';
 import Icon from '../components/Icon.astro';
+import Snowfall from '../components/Snowfall.astro';
 
 interface Props {
   results?: boolean;
@@ -28,10 +31,14 @@ const description = 'Encontremos el mejor día para estar juntos';
     <meta property="og:locale" content="es_ES" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <ClientRouter />
   </head>
   <body>
+    <div id="nav-shimmer" class="nav-shimmer" aria-hidden="true" transition:persist="nav-shimmer"></div>
+    <ChristmasIntro />
+    <Snowfall />
     <a class="skip-link button button--outline" href="#contenido">Saltar al contenido</a>
-    <header class="masthead">
+    <header class="masthead" transition:name="masthead">
       <div class="wrap masthead-inner">
         <a class="brand" href="/">
           <span class="emblem"><Icon name="pine" size={23} /></span>
@@ -45,15 +52,97 @@ const description = 'Encontremos el mejor día para estar juntos';
         </nav>
       </div>
     </header>
-    <main id="contenido" tabindex="-1">
+    <main id="contenido" tabindex="-1" transition:name="page-main">
       <slot />
     </main>
     <ChristmasFooter year={edition.year} demo={edition.demo} />
   </body>
 </html>
 
+<script>
+  function setupScrollReveals() {
+    const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!items.length) return;
+
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window)
+    ) {
+      for (const el of items) el.classList.add('is-revealed');
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
+    );
+
+    for (const el of items) {
+      if (!el.classList.contains('is-revealed')) {
+        observer.observe(el);
+      }
+    }
+  }
+
+  function setupNavShimmer() {
+    const shimmer = document.getElementById('nav-shimmer');
+    if (!shimmer) return;
+
+    document.addEventListener('astro:before-preparation', () => {
+      shimmer.classList.remove('is-finishing');
+      shimmer.classList.add('is-loading');
+    });
+
+    document.addEventListener('astro:page-load', () => {
+      if (shimmer.classList.contains('is-loading')) {
+        shimmer.classList.remove('is-loading');
+        shimmer.classList.add('is-finishing');
+        setTimeout(() => shimmer.classList.remove('is-finishing'), 380);
+      }
+      setupScrollReveals();
+    });
+  }
+
+  setupScrollReveals();
+  setupNavShimmer();
+</script>
+
 <style>
-  .masthead { background: var(--paper); }
+  .nav-shimmer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 70;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--fir), var(--gold), #f3dfae, var(--gold));
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+  }
+  .nav-shimmer.is-loading {
+    opacity: 1;
+    transform: scaleX(0.76);
+  }
+  .nav-shimmer.is-finishing {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+  .masthead {
+    position: relative;
+    z-index: 10;
+    background: var(--paper);
+    border-bottom: 1px solid rgba(222, 216, 203, 0.65);
+  }
   .masthead-inner {
     display: flex;
     align-items: center;
@@ -80,6 +169,11 @@ const description = 'Encontremos el mejor día para estar juntos';
     border-radius: 50%;
     background: var(--fir-light);
     border: 1px solid #cdd9ca;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color var(--ease);
+  }
+  .brand:hover .emblem {
+    transform: rotate(-8deg) scale(1.06);
+    border-color: var(--gold);
   }
   .nav-link {
     padding-inline: var(--space-3);

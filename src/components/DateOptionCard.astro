@@ -35,16 +35,21 @@ const { day, month, weekday, year, label } = dateParts(date.id);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-md);
     line-height: 1.35;
-    transition: background-color var(--ease), border-color var(--ease), scale var(--ease);
+    transition: background-color var(--ease), border-color var(--ease), box-shadow 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .date-option:hover .date-card { background: #f5f7ef; }
+  .date-option:hover .date-card {
+    background: #f5f7ef;
+    border-color: var(--fir-medium);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(23, 63, 53, 0.08);
+  }
   input:checked + .date-card {
     border-color: var(--fir);
-    box-shadow: inset 0 0 0 1px var(--fir);
+    box-shadow: inset 0 0 0 1px var(--fir), 0 8px 20px rgba(23, 63, 53, 0.11);
     background: var(--fir-light);
   }
   input:focus-visible + .date-card { outline: 3px solid var(--burgundy); outline-offset: 3px; }
-  .date-option:active .date-card { scale: .98; }
+  .date-option:active .date-card { transform: translateY(0) scale(.975); }
   time { display: grid; }
   .day { font: 700 2.75rem/.9 var(--font-display); color: var(--fir); }
   .month { margin-top: var(--space-1); font-size: .875rem; font-weight: 700; }

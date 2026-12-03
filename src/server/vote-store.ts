@@ -9,7 +9,8 @@ let connection: DatabaseSync | undefined;
 function database() {
   if (connection) return connection;
 
-  const file = resolve(process.env.CHRISTMAS_DB_PATH ?? '.data/demo.sqlite');
+  const defaultPath = process.env.VERCEL ? '/tmp/family-christmas.sqlite' : '.data/demo.sqlite';
+  const file = resolve(process.env.CHRISTMAS_DB_PATH ?? defaultPath);
   mkdirSync(dirname(file), { recursive: true });
   const opened = new DatabaseSync(file);
   try {

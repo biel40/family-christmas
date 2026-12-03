@@ -1,0 +1,179 @@
+---
+import { edition } from '../data/christmas';
+import Icon from './Icon.astro';
+---
+
+<div
+  id="christmas-intro"
+  class="christmas-intro"
+  aria-hidden="true"
+  transition:persist="christmas-intro"
+>
+  <div class="curtain curtain--left"></div>
+  <div class="curtain curtain--right"></div>
+  <div class="intro-emblem">
+    <span class="intro-ring"></span>
+    <span class="intro-star"><Icon name="star" size={34} /></span>
+    <span class="intro-label">Navidades {edition.year}</span>
+  </div>
+</div>
+
+<script>
+  function runIntro() {
+    const intro = document.getElementById('christmas-intro');
+    if (!intro || intro.dataset.done === 'true') return;
+    intro.dataset.done = 'true';
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      intro.remove();
+      return;
+    }
+
+    // Trigger curtain opening shortly after first paint
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        intro.classList.add('is-opening');
+        window.__triggerChristmasBurst?.(window.innerWidth / 2, window.innerHeight * 0.44);
+      }, 420);
+
+      setTimeout(() => {
+        intro.classList.add('is-finished');
+        intro.remove();
+      }, 1450);
+    });
+  }
+
+  runIntro();
+</script>
+
+<style>
+  .christmas-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .curtain {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.5%;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(197, 165, 114, 0.14), transparent 58%),
+      linear-gradient(180deg, #10352c 0%, #173f35 55%, #10352c 100%);
+    transition: transform 920ms cubic-bezier(0.76, 0, 0.24, 1);
+    will-change: transform;
+  }
+
+  .curtain--left {
+    left: 0;
+    border-right: 1px solid rgba(197, 165, 114, 0.55);
+    box-shadow: 12px 0 36px rgba(10, 26, 21, 0.35);
+  }
+
+  .curtain--right {
+    right: 0;
+    border-left: 1px solid rgba(197, 165, 114, 0.55);
+    box-shadow: -12px 0 36px rgba(10, 26, 21, 0.35);
+  }
+
+  .christmas-intro.is-opening .curtain--left {
+    transform: translateX(-103%);
+  }
+
+  .christmas-intro.is-opening .curtain--right {
+    transform: translateX(103%);
+  }
+
+  .intro-emblem {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    gap: 0.85rem;
+    color: var(--gold);
+    transition: opacity 420ms ease, transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .christmas-intro.is-opening .intro-emblem {
+    opacity: 0;
+    transform: scale(1.22) translateY(-10px);
+  }
+
+  .intro-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin-top: -3.55rem;
+    margin-left: -2.75rem;
+    border-radius: 50%;
+    border: 1px solid rgba(230, 211, 172, 0.55);
+    animation: intro-ring-pulse 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .intro-star {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(197, 165, 114, 0.25), rgba(16, 53, 44, 0.92) 72%);
+    border: 1px solid rgba(230, 211, 172, 0.72);
+    box-shadow: 0 0 32px rgba(197, 165, 114, 0.42);
+    color: #f3dfae;
+    animation: intro-star-pop 520ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  }
+
+  .intro-label {
+    font: 650 0.8rem/1 var(--font-body);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #efe1be;
+    animation: intro-label-in 480ms ease-out both;
+  }
+
+  @keyframes intro-star-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.45) rotate(-45deg);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes intro-ring-pulse {
+    from {
+      opacity: 0.9;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.9);
+    }
+  }
+
+  @keyframes intro-label-in {
+    from {
+      opacity: 0;
+      letter-spacing: 0.42em;
+    }
+    to {
+      opacity: 1;
+      letter-spacing: 0.28em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .christmas-intro {
+      display: none;
+    }
+  }
+</style>

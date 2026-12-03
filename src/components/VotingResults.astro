@@ -16,10 +16,12 @@ const list = new Intl.ListFormat('es-ES');
 ---
 
 <div class="results">
-  <ParticipationProgress {participated} {total} />
+  <div data-reveal>
+    <ParticipationProgress {participated} {total} />
+  </div>
 
   {leaders.length > 0 && (
-    <aside class="highlight" aria-label="Fechas con más disponibilidad">
+    <aside class="highlight" aria-label="Fechas con más disponibilidad" data-reveal style="--reveal-delay: 80ms">
       <Icon name="star" size={23} />
       <div>
         <p class="highlight-label">
@@ -30,7 +32,7 @@ const list = new Intl.ListFormat('es-ES');
     </aside>
   )}
 
-  <section class="dates-section" aria-labelledby="results-dates-title">
+  <section class="dates-section" aria-labelledby="results-dates-title" data-reveal style="--reveal-delay: 140ms">
     <h2 class="section-title" id="results-dates-title">Fechas propuestas</h2>
     {participated === 0 && <p class="description">Todavía no hay respuestas. Las verás aquí cuando alguien vote.</p>}
     {participated > 0 && leaders.length === 0 && <p class="description">Ninguna fecha le viene bien a quienes han respondido hasta ahora.</p>}
@@ -72,7 +74,7 @@ const list = new Intl.ListFormat('es-ES');
     </ul>
   </section>
 
-  <section class="pending" aria-labelledby="pending-title">
+  <section class="pending" aria-labelledby="pending-title" data-reveal style="--reveal-delay: 120ms">
     <h2 class="section-title" id="pending-title">Pendientes de votar</h2>
     {pending.length > 0 ? (
       <ul class="people pending-people" role="list">
@@ -85,6 +87,8 @@ const list = new Intl.ListFormat('es-ES');
 <style>
   .results { display: grid; gap: var(--space-5); }
   .highlight {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
     gap: var(--space-4);
@@ -93,7 +97,19 @@ const list = new Intl.ListFormat('es-ES');
     border-left: 3px solid var(--gold);
     border-radius: var(--radius-md);
     color: var(--gold-ink);
-    background: #f7eedc;
+    background: linear-gradient(120deg, #f7eedc 0%, #fcf6e8 50%, #f7eedc 100%);
+  }
+  .highlight::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 253, 250, 0.65) 50%, transparent 75%);
+    transform: translateX(-120%);
+    animation: highlight-sheen 4.8s ease-in-out 0.8s infinite;
+    pointer-events: none;
+  }
+  .highlight :global(svg) {
+    animation: leader-twinkle 2.8s ease-in-out infinite alternate;
   }
   .highlight-label { font-weight: 650; font-size: .875rem; }
   .highlight-date { font: 700 clamp(1.5rem, 4.5vw, 2.1rem)/1.1 var(--font-display); color: var(--fir); }
@@ -164,5 +180,13 @@ const list = new Intl.ListFormat('es-ES');
   }
   .pending-people { margin-top: var(--space-3); }
   .empty-availability { margin: 0 0 var(--space-2); font-size: .875rem; }
-  @keyframes result-in { from { opacity: .7; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  @keyframes result-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes highlight-sheen {
+    0%, 62% { transform: translateX(-120%); }
+    100% { transform: translateX(130%); }
+  }
+  @keyframes leader-twinkle {
+    from { transform: scale(0.95) rotate(-6deg); }
+    to { transform: scale(1.1) rotate(6deg); }
+  }
 </style>

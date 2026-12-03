@@ -111,6 +111,8 @@ progress::-moz-progress-bar { background: var(--fir-medium); border-radius: var(
 .skip-link:focus { transform: none; }
 
 .button {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -124,10 +126,24 @@ progress::-moz-progress-bar { background: var(--fir-medium); border-radius: var(
   line-height: 1.35;
   text-align: center;
   text-decoration: none;
-  transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+  transition: background-color var(--ease), border-color var(--ease), color var(--ease), transform var(--ease), box-shadow var(--ease);
 }
+.button:active:not(:disabled) { transform: translateY(1px) scale(.985); }
 .button--primary { color: var(--paper); background: var(--fir); }
-.button--primary:hover { background: var(--fir-deep); }
+.button--primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(243, 223, 174, 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.button--primary:hover:not(:disabled) {
+  background: var(--fir-deep);
+  box-shadow: 0 6px 18px rgba(16, 53, 44, 0.22);
+}
+.button--primary:hover:not(:disabled)::after { transform: translateX(120%); }
 .button--primary:disabled { background: var(--fir-medium); }
 .button--outline { color: var(--fir); background: var(--paper); border-color: var(--line); }
 .button--outline:hover { background: var(--fir-light); border-color: var(--fir-medium); }
@@ -162,10 +178,45 @@ progress::-moz-progress-bar { background: var(--fir-medium); border-radius: var(
   font-size: .9rem;
 }
 
+/* Scroll-triggered reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* Smooth page navigation transitions (View Transitions API) */
+@keyframes page-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-10px) scale(0.99); }
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+::view-transition-old(page-main) {
+  animation: page-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(page-main) {
+  animation: page-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
     animation-delay: 0ms !important;
     transition-duration: .01ms !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
   }
 }

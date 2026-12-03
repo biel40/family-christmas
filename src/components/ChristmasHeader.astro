@@ -37,7 +37,9 @@ const { results = false, participated = 0 } = Astro.props;
     padding: var(--space-6) clamp(1.5rem, 11vw, 8rem);
     overflow: hidden;
     color: var(--cream);
-    background: var(--fir);
+    background:
+      radial-gradient(ellipse 68% 58% at 50% 18%, rgba(197, 165, 114, 0.16), transparent 70%),
+      var(--fir);
     text-align: center;
   }
   .hero--results { min-height: 16.25rem; }
@@ -47,6 +49,7 @@ const { results = false, participated = 0 } = Astro.props;
     border: 1px solid #c5a57262;
     pointer-events: none;
     z-index: -1;
+    animation: hero-frame-in 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .frame i {
     position: absolute;
@@ -65,9 +68,19 @@ const { results = false, participated = 0 } = Astro.props;
     width: clamp(11rem, 27vw, 26rem);
     height: auto;
     pointer-events: none;
+    will-change: transform;
   }
-  .botanical--left { left: min(1.2vw, 1rem); bottom: -1rem; }
-  .botanical--right { right: min(1.2vw, 1rem); top: -1rem; transform: rotate(180deg); }
+  .botanical--left {
+    left: min(1.2vw, 1rem);
+    bottom: -1rem;
+    animation: botanical-in-left 950ms cubic-bezier(0.22, 1, 0.36, 1) both, botanical-sway-left 8s ease-in-out 1s infinite alternate;
+  }
+  .botanical--right {
+    right: min(1.2vw, 1rem);
+    top: -1rem;
+    transform: rotate(180deg);
+    animation: botanical-in-right 950ms cubic-bezier(0.22, 1, 0.36, 1) both, botanical-sway-right 8.5s ease-in-out 1s infinite alternate;
+  }
   .hero-copy { width: 100%; }
   .ornament {
     display: flex;
@@ -76,6 +89,10 @@ const { results = false, participated = 0 } = Astro.props;
     gap: var(--space-3);
     color: var(--gold);
     margin-bottom: var(--space-3);
+    animation: hero-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  }
+  .ornament :global(svg) {
+    animation: star-glow 3.4s ease-in-out infinite alternate;
   }
   .ornament::before, .ornament::after {
     content: '';
@@ -91,14 +108,21 @@ const { results = false, participated = 0 } = Astro.props;
     letter-spacing: .22em;
     text-transform: uppercase;
     margin-bottom: var(--space-2);
+    animation: hero-rise 640ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
   }
-  h1 { font-size: clamp(3.15rem, 7vw, 6.15rem); line-height: .96; text-wrap: balance; }
+  h1 {
+    font-size: clamp(3.15rem, 7vw, 6.15rem);
+    line-height: .96;
+    text-wrap: balance;
+    animation: hero-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+  }
   .hero--results h1 { font-size: clamp(3rem, 6.3vw, 5rem); }
   .tagline {
     margin-top: var(--space-4);
     color: #eee9dc;
     font-size: clamp(.9375rem, 2.4vw, 1.125rem);
     text-wrap: balance;
+    animation: hero-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 310ms both;
   }
   .participation {
     min-height: var(--touch);
@@ -109,8 +133,39 @@ const { results = false, participated = 0 } = Astro.props;
     color: var(--cream);
     font-size: .875rem;
     text-underline-offset: .2em;
+    animation: hero-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 380ms both;
+    transition: color var(--ease), transform var(--ease);
   }
+  .participation:hover { color: #f3dfae; transform: translateY(-1px); }
   .participation:focus-visible { outline-color: var(--gold); }
+  @keyframes hero-frame-in {
+    from { opacity: 0; transform: scale(1.025); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes hero-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes star-glow {
+    from { filter: drop-shadow(0 0 2px rgba(230, 211, 172, 0.3)); transform: scale(0.96); }
+    to { filter: drop-shadow(0 0 10px rgba(243, 223, 174, 0.85)); transform: scale(1.07); }
+  }
+  @keyframes botanical-in-left {
+    from { opacity: 0; transform: translate(-24px, 16px) rotate(-4deg); }
+    to { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  }
+  @keyframes botanical-in-right {
+    from { opacity: 0; transform: translate(24px, -16px) rotate(176deg); }
+    to { opacity: 1; transform: translate(0, 0) rotate(180deg); }
+  }
+  @keyframes botanical-sway-left {
+    from { transform: rotate(0deg) translateY(0); }
+    to { transform: rotate(1.8deg) translateY(-4px); }
+  }
+  @keyframes botanical-sway-right {
+    from { transform: rotate(180deg) translateY(0); }
+    to { transform: rotate(181.8deg) translateY(4px); }
+  }
   @media (max-width: 44rem) {
     .hero { min-height: 14rem; padding-block: 1.4rem; }
     .frame { inset: .625rem; }

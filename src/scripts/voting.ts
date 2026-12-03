@@ -44,7 +44,11 @@ export function initVoting(root: HTMLElement) {
   const dateList = new Intl.ListFormat('es-ES');
   const unavailableText = 'Ninguna de estas fechas';
 
+  let currentStep: Step = 1;
+
   function showStep(step: Step) {
+    root.dataset.direction = step < currentStep ? 'backward' : 'forward';
+    currentStep = step;
     for (const item of steps) {
       const current = Number(item.dataset.step);
       if (current === step) item.setAttribute('aria-current', 'step');
@@ -53,6 +57,15 @@ export function initVoting(root: HTMLElement) {
     }
     for (const panel of panels) panel.hidden = Number(panel.dataset.panel) !== step;
     panels[step - 1].querySelector('h2')?.focus();
+
+    if (step === 3) {
+      const seal = panels[2]?.querySelector<HTMLElement>('.seal');
+      const rect = seal?.getBoundingClientRect();
+      const originX = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const originY = rect ? rect.top + rect.height / 2 : window.innerHeight * 0.4;
+      (window as Window & { __triggerChristmasBurst?: (x?: number, y?: number) => void })
+        .__triggerChristmasBurst?.(originX, originY);
+    }
   }
 
   function showError(element: HTMLElement, message = '') {

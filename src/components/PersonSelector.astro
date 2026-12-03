@@ -23,8 +23,8 @@ function getInitials(name: string) {
   <fieldset class="person-fieldset" data-person-fields>
     <legend class="sr-only">Elige quién eres</legend>
     <div class="person-grid">
-      {family.map(({ id, name, photo }) => (
-        <label class="person-option">
+      {family.map(({ id, name, photo }, index) => (
+        <label class="person-option" style={`--card-index:${index}`}>
           <input class="sr-only" type="radio" name="persona" value={id} data-person-name={name} required />
           <span class="person-card">
             <span class="mark" aria-hidden="true"><Icon name="check" size={14} /></span>
@@ -56,7 +56,13 @@ function getInitials(name: string) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
   }
-  .person-option { display: flex; position: relative; cursor: pointer; }
+  .person-option {
+    display: flex;
+    position: relative;
+    cursor: pointer;
+    animation: card-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(80ms + var(--card-index, 0) * 40ms);
+  }
   .person-fieldset:disabled .person-option { cursor: wait; opacity: .75; }
   .person-card {
     display: flex;
@@ -71,16 +77,22 @@ function getInitials(name: string) {
     border-radius: var(--radius-md);
     background: var(--paper);
     text-align: center;
-    transition: background-color var(--ease), border-color var(--ease), box-shadow var(--ease), scale var(--ease);
+    transition: background-color var(--ease), border-color var(--ease), box-shadow 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .person-option:hover .person-card { background: #f5f7ef; border-color: var(--fir-medium); }
+  .person-option:hover .person-card {
+    background: #f5f7ef;
+    border-color: var(--fir-medium);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(23, 63, 53, 0.09);
+  }
+  .person-option:hover .avatar { transform: scale(1.05); }
   input:checked + .person-card {
     border-color: var(--fir);
-    box-shadow: inset 0 0 0 1px var(--fir);
+    box-shadow: inset 0 0 0 1px var(--fir), 0 8px 22px rgba(23, 63, 53, 0.12);
     background: var(--fir-light);
   }
   input:focus-visible + .person-card { outline: 3px solid var(--burgundy); outline-offset: 3px; }
-  .person-option:active .person-card { scale: .98; }
+  .person-option:active .person-card { transform: translateY(0) scale(.975); }
 
   .mark {
     display: grid;
@@ -148,5 +160,9 @@ function getInitials(name: string) {
   @media (max-width: 24rem) {
     .person-grid { gap: var(--space-2); }
     .avatar { width: 4rem; height: 4rem; }
+  }
+  @keyframes card-rise {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: none; }
   }
 </style>
