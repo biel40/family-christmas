@@ -12,8 +12,10 @@ import Icon from './Icon.astro';
   <div class="curtain curtain--left"></div>
   <div class="curtain curtain--right"></div>
   <div class="intro-emblem">
-    <span class="intro-ring"></span>
-    <span class="intro-star"><Icon name="star" size={34} /></span>
+    <span class="intro-seal">
+      <span class="intro-ring"></span>
+      <span class="intro-star"><Icon name="star" size={34} /></span>
+    </span>
     <span class="intro-label">Navidades {edition.year}</span>
   </div>
 </div>
@@ -61,7 +63,7 @@ import Icon from './Icon.astro';
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 50.5%;
+    width: 50%;
     background:
       radial-gradient(circle at 50% 45%, rgba(197, 165, 114, 0.14), transparent 58%),
       linear-gradient(180deg, #10352c 0%, #173f35 55%, #10352c 100%);
@@ -71,13 +73,13 @@ import Icon from './Icon.astro';
 
   .curtain--left {
     left: 0;
-    border-right: 1px solid rgba(197, 165, 114, 0.55);
+    border-right: 0.5px solid rgba(197, 165, 114, 0.55);
     box-shadow: 12px 0 36px rgba(10, 26, 21, 0.35);
   }
 
   .curtain--right {
     right: 0;
-    border-left: 1px solid rgba(197, 165, 114, 0.55);
+    border-left: 0.5px solid rgba(197, 165, 114, 0.55);
     box-shadow: -12px 0 36px rgba(10, 26, 21, 0.35);
   }
 
@@ -104,14 +106,16 @@ import Icon from './Icon.astro';
     transform: scale(1.22) translateY(-10px);
   }
 
+  .intro-seal {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
   .intro-ring {
     position: absolute;
-    top: 50%;
-    left: 50%;
     width: 5.5rem;
     height: 5.5rem;
-    margin-top: -3.55rem;
-    margin-left: -2.75rem;
     border-radius: 50%;
     border: 1px solid rgba(230, 211, 172, 0.55);
     animation: intro-ring-pulse 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -133,6 +137,7 @@ import Icon from './Icon.astro';
   .intro-label {
     font: 650 0.8rem/1 var(--font-body);
     letter-spacing: 0.28em;
+    padding-left: 0.28em;
     text-transform: uppercase;
     color: #efe1be;
     animation: intro-label-in 480ms ease-out both;
@@ -164,10 +169,12 @@ import Icon from './Icon.astro';
     from {
       opacity: 0;
       letter-spacing: 0.42em;
+      padding-left: 0.42em;
     }
     to {
       opacity: 1;
       letter-spacing: 0.28em;
+      padding-left: 0.28em;
     }
   }
 
