@@ -44,6 +44,7 @@ const { results = false, participated = 0 } = Astro.props;
     text-align: center;
   }
   .hero--results { min-height: 16.25rem; }
+  .hero--results :is(.frame, .botanical, .ornament, .year, h1, .tagline) { animation: none; }
   .frame {
     position: absolute;
     inset: .875rem;

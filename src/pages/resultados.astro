@@ -1,35 +1,184 @@
 ---
 import ChristmasHeader from '../components/ChristmasHeader.astro';
+import Icon from '../components/Icon.astro';
 import VotingResults from '../components/VotingResults.astro';
+import { meetingDates } from '../data/christmas';
 import ChristmasLayout from '../layouts/ChristmasLayout.astro';
 import { summarizeVotes } from '../lib/votes';
 import { listVotes } from '../server/vote-store';
 
 Astro.response.headers.set('Cache-Control', 'no-store');
+const complete = Astro.url.searchParams.get('vista') === 'completa';
 let results;
-try {
-  results = summarizeVotes(await listVotes());
-} catch (error) {
-  console.error('Error al consultar los resultados:', error);
-  Astro.response.status = 503;
+if (complete) {
+  try {
+    results = summarizeVotes(await listVotes());
+  } catch (error) {
+    console.error('Error al consultar los resultados:', error);
+    Astro.response.status = 503;
+  }
 }
 ---
 
 <ChristmasLayout results>
   <ChristmasHeader results />
   <div class="content results-content">
-    {results ? <VotingResults {results} /> : (
+    {results ? <div data-results-content><VotingResults {results} /></div> : complete ? (
       <div class="paper load-error">
         <h2 class="section-title">Resultados no disponibles</h2>
         <p class="description">No hemos podido cargar las respuestas.</p>
-        <a class="button button--primary" href="/resultados">Volver a intentar</a>
+        <a class="button button--primary" href="?vista=completa" data-astro-prefetch="false" data-astro-reload>Volver a intentar</a>
       </div>
+    ) : (
+      <results-loader>
+        <span class="sr-only" role="status" data-results-status></span>
+        <div data-results-panel aria-busy="true">
+          <div class="loading" aria-hidden="true" data-results-loading>
+            <section class="paper loading-participation">
+              <span class="section-icon"><Icon name="group" size={23} /></span>
+              <div>
+                <h2>Participación familiar</h2>
+                <p class="description">Cargando respuestas…</p>
+              </div>
+              <span class="placeholder loading-bar"></span>
+            </section>
+            <section class="loading-dates">
+              <h2 class="section-title">Fechas propuestas</h2>
+              <div class="paper loading-rows">
+                {meetingDates.map(() => (
+                  <div class="loading-row">
+                    <span class="placeholder loading-day"></span>
+                    <span class="placeholder loading-label"></span>
+                    <span class="placeholder loading-bar"></span>
+                    <span class="placeholder loading-detail"></span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+          <div class="paper load-error" data-results-error hidden>
+            <h2 class="section-title">Resultados no disponibles</h2>
+            <p class="description">No hemos podido cargar las respuestas.</p>
+            <button type="button" class="button button--primary" data-results-retry>Volver a intentar</button>
+          </div>
+        </div>
+      </results-loader>
+      <noscript><a class="button button--primary" href="?vista=completa">Ver resultados</a></noscript>
     )}
   </div>
 </ChristmasLayout>
 
+<script>
+  class ResultsLoader extends HTMLElement {
+    private request?: AbortController;
+    private loaded = false;
+
+    connectedCallback() {
+      this.querySelector('[data-results-retry]')?.addEventListener('click', this.load);
+      void this.load();
+    }
+
+    disconnectedCallback() {
+      this.querySelector('[data-results-retry]')?.removeEventListener('click', this.load);
+      this.request?.abort();
+      this.request = undefined;
+    }
+
+    private load = async () => {
+      if (this.request || this.loaded) return;
+
+      const panel = this.querySelector<HTMLElement>('[data-results-panel]')!;
+      const status = this.querySelector<HTMLElement>('[data-results-status]')!;
+      const loading = this.querySelector<HTMLElement>('[data-results-loading]')!;
+      const error = this.querySelector<HTMLElement>('[data-results-error]')!;
+      const retry = this.querySelector<HTMLButtonElement>('[data-results-retry]')!;
+      const controller = new AbortController();
+      this.request = controller;
+      const timeout = setTimeout(() => controller.abort(), 10_000);
+
+      panel.setAttribute('aria-busy', 'true');
+      status.textContent = 'Cargando respuestas…';
+      retry.setAttribute('aria-disabled', 'true');
+      if (!error.hidden) retry.textContent = 'Cargando…';
+
+      try {
+        const response = await fetch('?vista=completa', { signal: controller.signal });
+        if (!response.ok) throw new Error();
+        const html = await response.text();
+        const results = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-results-content]');
+        if (!results) throw new Error();
+        if (this.request !== controller) return;
+
+        const restoreFocus = document.activeElement === retry;
+        panel.replaceChildren(...results.childNodes);
+        this.loaded = true;
+        status.textContent = 'Resultados cargados.';
+        if (restoreFocus) {
+          const heading = panel.querySelector<HTMLElement>('h2');
+          heading?.setAttribute('tabindex', '-1');
+          heading?.focus({ preventScroll: true });
+        }
+      } catch {
+        if (this.request !== controller) return;
+        loading.hidden = true;
+        error.hidden = false;
+        retry.textContent = 'Volver a intentar';
+        status.textContent = 'No hemos podido cargar las respuestas.';
+      } finally {
+        clearTimeout(timeout);
+        if (this.request === controller) {
+          panel.setAttribute('aria-busy', 'false');
+          retry.removeAttribute('aria-disabled');
+          this.request = undefined;
+        }
+      }
+    };
+  }
+
+  customElements.define('results-loader', ResultsLoader);
+</script>
+
 <style>
   .results-content { margin-block: clamp(1.5rem, 5vw, 2.6rem) clamp(2rem, 7vw, 4rem); }
+  results-loader { display: block; }
+  .loading-participation {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--space-3);
+    padding: clamp(1rem, 3.5vw, var(--space-5));
+  }
+  .loading-participation h2 { color: var(--fir); font-size: clamp(1.55rem, 4.5vw, 2.1rem); }
+  .loading-participation .description { font-size: .875rem; margin-top: .2rem; }
+  .loading-dates { margin-top: var(--space-4); padding-top: var(--space-2); }
+  .loading-rows { margin-top: var(--space-4); }
+  .loading-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: .65rem var(--space-3);
+    padding: var(--space-4) clamp(1rem, 3.5vw, var(--space-5)) var(--space-2);
+  }
+  .loading-row + .loading-row { border-top: 1px solid var(--line); }
+  .placeholder { display: block; border-radius: var(--pill); background: var(--fir-light); }
+  .loading-day { width: 2.75rem; height: 2.9rem; border-radius: var(--radius-sm); }
+  .loading-label { width: min(60%, 10rem); height: .85rem; }
+  .loading-bar { grid-column: 1 / -1; height: .65rem; }
+  .loading-detail { grid-column: 1 / -1; width: 8rem; height: 2.25rem; margin-bottom: .35rem; }
   .load-error { padding: clamp(1.125rem, 5vw, 2.25rem); }
   .load-error .button { margin-top: var(--space-4); }
+  .load-error .button[aria-disabled='true'] { opacity: .7; cursor: wait; }
+  @media (max-width: 30rem) {
+    .loading-participation { gap: .65rem; }
+    .loading-participation .section-icon { inline-size: 2.35rem; block-size: 2.35rem; }
+    .loading-row { padding: .95rem 1rem .65rem; }
+    .loading-day { width: 2.45rem; height: 2.6rem; }
+  }
+  @media (max-width: 22rem) {
+    .loading-participation { grid-template-columns: 1fr; }
+    .loading-participation .section-icon { display: none; }
+  }
+  @media (scripting: none) {
+    results-loader { display: none; }
+  }
 </style>

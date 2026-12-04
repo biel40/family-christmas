@@ -201,20 +201,6 @@ progress::-moz-progress-bar { background: linear-gradient(90deg, var(--fir), var
   font-size: .9rem;
 }
 
-/* Scroll-triggered reveal */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-[data-reveal].is-revealed {
-  opacity: 1;
-  transform: none;
-}
-
 /* Smooth page navigation transitions (View Transitions API) */
 @keyframes page-out {
   from { opacity: 1; transform: translateY(0) scale(1); }
@@ -237,9 +223,5 @@ progress::-moz-progress-bar { background: linear-gradient(90deg, var(--fir), var
     animation-duration: .01ms !important;
     animation-delay: 0ms !important;
     transition-duration: .01ms !important;
-  }
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
   }
 }

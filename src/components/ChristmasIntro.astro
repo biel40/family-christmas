@@ -34,7 +34,7 @@ import Icon from './Icon.astro';
     const intro = document.getElementById('christmas-intro');
     if (!intro) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (document.body.hasAttribute('data-results') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       window.__christmasIntroState = 'done';
       intro.dataset.state = 'done';
       intro.classList.add('is-finished');
@@ -58,6 +58,7 @@ import Icon from './Icon.astro';
     // Hold curtains closed so the intro emblem is clearly visible before opening
     requestAnimationFrame(() => {
       setTimeout(() => {
+        if (window.__christmasIntroState !== 'playing') return;
         intro.classList.add('is-opening');
         window.__triggerChristmasBurst?.(window.innerWidth / 2, window.innerHeight * 0.44);
       }, HOLD_MS);
@@ -88,6 +89,7 @@ import Icon from './Icon.astro';
     overflow: hidden;
   }
 
+  :global(body[data-results]) .christmas-intro,
   .christmas-intro.is-finished {
     display: none;
   }

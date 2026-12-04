@@ -35,7 +35,7 @@ const description = 'Encontremos el mejor día para estar juntos';
     <title>{title}</title>
     <ClientRouter />
   </head>
-  <body>
+  <body data-results={results ? '' : undefined}>
     <div id="nav-shimmer" class="nav-shimmer" aria-hidden="true" transition:persist="nav-shimmer"></div>
     <ChristmasIntro />
     <Snowfall />
@@ -62,37 +62,6 @@ const description = 'Encontremos el mejor día para estar juntos';
 </html>
 
 <script>
-  function setupScrollReveals() {
-    const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
-    if (!items.length) return;
-
-    if (
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      !('IntersectionObserver' in window)
-    ) {
-      for (const el of items) el.classList.add('is-revealed');
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-revealed');
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
-    );
-
-    for (const el of items) {
-      if (!el.classList.contains('is-revealed')) {
-        observer.observe(el);
-      }
-    }
-  }
-
   function setupNavShimmer() {
     const shimmer = document.getElementById('nav-shimmer');
     if (!shimmer) return;
@@ -108,11 +77,9 @@ const description = 'Encontremos el mejor día para estar juntos';
         shimmer.classList.add('is-finishing');
         setTimeout(() => shimmer.classList.remove('is-finishing'), 380);
       }
-      setupScrollReveals();
     });
   }
 
-  setupScrollReveals();
   setupNavShimmer();
 </script>
 

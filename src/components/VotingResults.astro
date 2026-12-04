@@ -16,12 +16,10 @@ const list = new Intl.ListFormat('es-ES');
 ---
 
 <div class="results">
-  <div data-reveal>
-    <ParticipationProgress {participated} {total} />
-  </div>
+  <ParticipationProgress {participated} {total} />
 
   {leaders.length > 0 && (
-    <aside class="highlight" aria-label="Fechas con más disponibilidad" data-reveal style="--reveal-delay: 80ms">
+    <aside class="highlight" aria-label="Fechas con más disponibilidad">
       <Icon name="star" size={23} />
       <div>
         <p class="highlight-label">
@@ -32,17 +30,17 @@ const list = new Intl.ListFormat('es-ES');
     </aside>
   )}
 
-  <section class="dates-section" aria-labelledby="results-dates-title" data-reveal style="--reveal-delay: 140ms">
+  <section class="dates-section" aria-labelledby="results-dates-title">
     <h2 class="section-title" id="results-dates-title">Fechas propuestas</h2>
     {participated === 0 && <p class="description">Todavía no hay respuestas. Las verás aquí cuando alguien vote.</p>}
     {participated > 0 && leaders.length === 0 && <p class="description">Ninguna fecha le viene bien a quienes han respondido hasta ahora.</p>}
     <ul class="paper date-results" role="list">
-      {dates.map((date, index) => {
+      {dates.map((date) => {
         const { day, month, weekday, year, label } = dateParts(date.id);
         const count = date.available.length;
         const isLeader = leaderDates.has(date.id);
         return (
-          <li class:list={['result', { 'result--leader': isLeader }]} style={`--row-index:${index}`}>
+          <li class:list={['result', { 'result--leader': isLeader }]}>
             <div class="result-date">
               <span class="day" aria-hidden="true">{day}</span>
               <div>
@@ -74,7 +72,7 @@ const list = new Intl.ListFormat('es-ES');
     </ul>
   </section>
 
-  <section class="pending" aria-labelledby="pending-title" data-reveal style="--reveal-delay: 120ms">
+  <section class="pending" aria-labelledby="pending-title">
     <h2 class="section-title" id="pending-title">Pendientes de votar</h2>
     {pending.length > 0 ? (
       <ul class="people pending-people" role="list">
@@ -85,10 +83,8 @@ const list = new Intl.ListFormat('es-ES');
 </div>
 
 <style>
-  .results { display: grid; gap: var(--space-4); }
+  .results { display: grid; gap: var(--space-4); animation: results-in 200ms ease-out; }
   .highlight {
-    position: relative;
-    overflow: hidden;
     display: flex;
     align-items: center;
     gap: var(--space-3);
@@ -100,18 +96,6 @@ const list = new Intl.ListFormat('es-ES');
     color: var(--gold-ink);
     background: linear-gradient(120deg, #f7eedc 0%, #fcf6e8 50%, #f7eedc 100%);
   }
-  .highlight::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(110deg, transparent 25%, rgba(255, 253, 250, 0.65) 50%, transparent 75%);
-    transform: translateX(-120%);
-    animation: highlight-sheen 4.8s ease-in-out 0.8s infinite;
-    pointer-events: none;
-  }
-  .highlight :global(svg) {
-    animation: leader-twinkle 2.8s ease-in-out infinite alternate;
-  }
   .highlight-label { font-weight: 650; font-size: .875rem; }
   .highlight-date { font: 700 clamp(1.5rem, 4.5vw, 2.1rem)/1.1 var(--font-display); color: var(--fir); }
   .dates-section, .pending { padding-top: var(--space-2); }
@@ -119,8 +103,6 @@ const list = new Intl.ListFormat('es-ES');
   .date-results { margin-top: var(--space-4); }
   .result {
     padding: var(--space-4) clamp(1rem, 3.5vw, var(--space-5)) var(--space-2);
-    animation: result-in 280ms ease-out both;
-    animation-delay: calc(var(--row-index) * 45ms);
   }
   .result + .result { border-top: 1px solid var(--line); }
   .result:first-child { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
@@ -213,13 +195,5 @@ const list = new Intl.ListFormat('es-ES');
     .result-date { gap: .65rem; }
     .day { width: 2.45rem; height: 2.6rem; font-size: 1.6rem; }
   }
-  @keyframes result-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  @keyframes highlight-sheen {
-    0%, 62% { transform: translateX(-120%); }
-    100% { transform: translateX(130%); }
-  }
-  @keyframes leader-twinkle {
-    from { transform: scale(0.95) rotate(-6deg); }
-    to { transform: scale(1.1) rotate(6deg); }
-  }
+  @keyframes results-in { from { opacity: .75; } to { opacity: 1; } }
 </style>
