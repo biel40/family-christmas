@@ -1,0 +1,43 @@
+---
+import type { FamilyMember } from '../data/christmas';
+import FamilyAvatar from './FamilyAvatar.astro';
+
+interface Props {
+  people: FamilyMember[];
+  label: string;
+}
+
+const { people, label } = Astro.props;
+---
+
+<ul class="people" role="list" aria-label={label}>
+  {people.map((person) => (
+    <li><FamilyAvatar {person} /><span>{person.name}</span></li>
+  ))}
+</ul>
+
+<style>
+  .people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    max-width: 100%;
+    padding: .2rem .65rem .2rem .2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
+    background: var(--paper);
+    box-shadow: 0 1px 3px rgba(23, 63, 53, 0.04);
+    color: var(--fir);
+    font-size: .85rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+</style>

@@ -14,20 +14,20 @@ export const GET: APIRoute = async ({ url }) => {
   try {
     return json({ vote: await getVote(personId) });
   } catch (error) {
-    console.error('Error al consultar la disponibilidad:', error);
-    return json({ message: 'No hemos podido cargar tu disponibilidad. Vuelve a intentarlo.' }, 503);
+    console.error('Error al consultar los votos:', error);
+    return json({ message: 'No hemos podido cargar tus votos. Vuelve a intentarlo.' }, 503);
   }
 };
 
 export const PUT: APIRoute = async ({ request }) => {
   const body: unknown = await request.json().catch(() => null);
   if (!isVote(body)) {
-    return json({ message: 'Revisa tu nombre y las fechas seleccionadas.' }, 400);
+    return json({ message: 'Selecciona un nombre y envía un voto válido de fechas o de menú.' }, 400);
   }
   try {
     return json({ vote: await saveVote(body) });
   } catch (error) {
-    console.error('Error al guardar la disponibilidad:', error);
-    return json({ message: 'No hemos podido guardar tu disponibilidad. Vuelve a intentarlo.' }, 503);
+    console.error('Error al guardar el voto:', error);
+    return json({ message: 'No hemos podido guardar tu voto. Vuelve a intentarlo.' }, 503);
   }
 };

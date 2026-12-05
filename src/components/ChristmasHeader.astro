@@ -17,8 +17,8 @@ const { results = false, participated = 0 } = Astro.props;
   <div class="hero-copy">
     <div class="ornament" aria-hidden="true"><Icon name="star" size={23} /></div>
     <p class="year">Navidades {edition.year}</p>
-    <h1 id="page-title">{results ? 'Disponibilidad familiar' : 'Navidad en Familia'}</h1>
-    <p class="tagline">{results ? 'Consulta qué días le vienen bien a la familia' : 'Encontremos el mejor día para estar juntos'}</p>
+    <h1 id="page-title">{results ? 'Resultados de la votación' : 'Navidad en Familia'}</h1>
+    <p class="tagline">{results ? 'Consulta la disponibilidad y los votos del menú' : 'Encontremos el mejor día para estar juntos'}</p>
     {!results && participated > 0 && (
       <a href="/resultados" class="participation">
         <Icon name="group" size={17} /> {participated} de {family.length} {participated === 1 ? 'ha' : 'han'} respondido{edition.demo ? ' en la prueba' : ''}

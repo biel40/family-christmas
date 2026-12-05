@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 
-const steps = ['Identifícate', 'Elige fechas', 'Confirmación'];
+const steps = ['Identifícate', 'Elige votación', 'Vota', 'Confirmación'];
 ---
 
 <ol class="stepper" role="list" aria-label="Pasos de la votación">
@@ -19,7 +19,7 @@ const steps = ['Identifícate', 'Elige fechas', 'Confirmación'];
 <style>
   .stepper {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     position: relative;
     isolation: isolate;
     max-width: 34rem;
@@ -33,12 +33,12 @@ const steps = ['Identifícate', 'Elige fechas', 'Confirmación'];
     position: absolute;
     z-index: -1;
     top: 1.05rem;
-    left: 16.67%;
+    left: 12.5%;
     height: 2px;
     border-radius: var(--pill);
   }
   .stepper::before {
-    width: 66.66%;
+    width: 75%;
     background: var(--line);
   }
   .stepper::after {
@@ -46,8 +46,9 @@ const steps = ['Identifícate', 'Elige fechas', 'Confirmación'];
     background: linear-gradient(90deg, var(--fir), var(--gold));
     transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .stepper:has([data-step="2"][aria-current="step"])::after { width: 33.33%; }
-  .stepper:has([data-step="3"][aria-current="step"])::after { width: 66.66%; }
+  .stepper:has([data-step="2"][aria-current="step"])::after { width: 25%; }
+  .stepper:has([data-step="3"][aria-current="step"])::after { width: 50%; }
+  .stepper:has([data-step="4"][aria-current="step"])::after { width: 75%; }
   li {
     display: grid;
     justify-items: center;

@@ -1,12 +1,15 @@
 ---
+import type { FamilyMember } from '../data/christmas';
+import FamilyAvatarList from './FamilyAvatarList.astro';
 import Icon from './Icon.astro';
 
 interface Props {
   participated: number;
   total: number;
+  voters: FamilyMember[];
 }
 
-const { participated, total } = Astro.props;
+const { participated, total, voters } = Astro.props;
 const percent = total ? Math.round((participated / total) * 100) : 0;
 ---
 
@@ -20,6 +23,9 @@ const percent = total ? Math.round((participated / total) * 100) : 0;
     <span class="percentage" aria-hidden="true">{percent}%</span>
   </div>
   <progress aria-label="Participación familiar" value={participated} max={total || 1}></progress>
+  {voters.length > 0 && (
+    <div class="voters"><FamilyAvatarList people={voters} label="Familiares que han votado" /></div>
+  )}
 </section>
 
 <style>
@@ -43,6 +49,7 @@ const percent = total ? Math.round((participated / total) * 100) : 0;
     font-variant-numeric: tabular-nums;
   }
   progress { margin-top: var(--space-4); }
+  .voters { margin-top: var(--space-3); }
   @media (max-width: 30rem) {
     .section-icon { inline-size: 2.35rem; block-size: 2.35rem; }
     .participation-heading { gap: .65rem; }

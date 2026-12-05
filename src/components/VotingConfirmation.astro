@@ -2,7 +2,7 @@
 import Icon from './Icon.astro';
 ---
 
-<section class="confirmation" aria-labelledby="confirmation-title" data-panel="3" hidden>
+<section class="confirmation" aria-labelledby="confirmation-title" data-panel="confirmation" hidden>
   <div class="celebration" aria-hidden="true">
     <span class="spark spark--one"><Icon name="star" size={16} /></span>
     <span class="spark spark--two"><Icon name="star" size={12} /></span>
@@ -11,11 +11,12 @@ import Icon from './Icon.astro';
     <div class="seal"><Icon name="check" size={32} /></div>
   </div>
   <h2 class="section-title" id="confirmation-title" tabindex="-1">¡Gracias, <span data-confirmed-name></span>!</h2>
-  <p class="description">Tu disponibilidad ha quedado registrada</p>
-  <ul class="confirmed-dates" role="list" aria-label="Disponibilidad registrada" data-confirmed-dates></ul>
+  <p class="description" data-confirmed-message></p>
+  <ul class="confirmed-dates" role="list" aria-label="Disponibilidad registrada" data-confirmed-dates hidden></ul>
+  <p class="confirmed-menu" data-confirmed-menu hidden><strong lang="ca"></strong></p>
   <div class="actions">
-    <a class="button button--primary" href="/resultados"><Icon name="chart" size={19} /> Ver resultados</a>
-    <button class="button button--outline" type="button" data-edit>Modificar mi disponibilidad</button>
+    <button class="button button--primary" type="button" data-return>Volver a las votaciones</button>
+    <a class="button button--outline" href="/resultados"><Icon name="chart" size={19} /> Ver resultados</a>
   </div>
 </section>
 
@@ -70,6 +71,7 @@ import Icon from './Icon.astro';
     font-weight: 600;
     font-size: .875rem;
   }
+  .confirmed-menu { margin: var(--space-4) 0 var(--space-5); color: var(--fir); }
   .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--space-2); }
   @media (max-width: 35rem) {
     .confirmation { padding-block: var(--space-2); }

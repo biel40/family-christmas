@@ -38,3 +38,10 @@ export const meetingDates: MeetingDate[] = [
   { id: '2027-01-01', occasion: 'Año Nuevo' },
   { id: '2027-01-06', occasion: 'Día de Reyes' },
 ];
+
+export const menuOptions = [
+  { id: 'porcella', name: 'Porçella', description: 'Lechona' },
+  { id: 'xot', name: 'Xot', description: 'Cordero' },
+] as const;
+
+export type MenuId = (typeof menuOptions)[number]['id'];

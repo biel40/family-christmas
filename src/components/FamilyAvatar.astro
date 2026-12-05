@@ -1,0 +1,53 @@
+---
+import type { FamilyMember } from '../data/christmas';
+
+interface Props {
+  person: FamilyMember;
+}
+
+const { person: { name, photo, photoPosition } } = Astro.props;
+const initials = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2)
+  .map((part) => part[0]?.toUpperCase() ?? '').join('');
+---
+
+<span class="family-avatar" aria-hidden="true">
+  {photo ? (
+    <img
+      src={photo}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      style={photoPosition ? `object-position: ${photoPosition}` : undefined}
+    />
+  ) : initials}
+</span>
+
+<style>
+  .family-avatar {
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+    flex: none;
+    width: var(--avatar-size, 2rem);
+    height: var(--avatar-size, 2rem);
+    overflow: hidden;
+    border: var(--avatar-border-width, 1px) solid var(--avatar-border, #dfd7c5);
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--fir);
+    box-shadow: var(--avatar-shadow, none);
+    transform: var(--avatar-transform, none);
+    font: 700 var(--avatar-font-size, .95rem)/1 var(--font-display);
+    letter-spacing: .02em;
+    transition: border-color var(--ease), box-shadow var(--ease), transform var(--ease);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    object-fit: cover;
+    object-position: center 18%;
+  }
+</style>

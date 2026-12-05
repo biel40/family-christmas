@@ -1,63 +1,34 @@
 ---
 import { edition, family } from '../data/christmas';
+import FamilyAvatar from './FamilyAvatar.astro';
 import Icon from './Icon.astro';
-
-interface Props {
-  votedIds?: string[];
-}
-
-const { votedIds = [] } = Astro.props;
-const votedSet = new Set(votedIds);
-
-function getInitials(name: string) {
-  return name
-    .replace(/\(.*?\)/g, '')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
-}
 ---
 
 <form data-person-form aria-labelledby="person-title" novalidate>
   <div class="person-heading">
     <h2 class="section-title" id="person-title" tabindex="-1">¿Quién eres?</h2>
     <p class="description">
-      {edition.demo ? 'Toca tu foto o nombre para empezar.' : 'Toca tu foto para indicar qué días te vienen bien.'}
+      {edition.demo ? 'Toca tu foto o nombre para empezar.' : 'Toca tu foto para acceder a las votaciones.'}
     </p>
   </div>
 
-  <fieldset class="person-fieldset" data-person-fields>
+  <fieldset class="person-fieldset">
     <legend class="sr-only">Elige quién eres</legend>
     <div class="person-grid">
-      {family.map(({ id, name, photo, photoPosition }, index) => (
+      {family.map((person, index) => (
         <label class="person-option" style={`--card-index:${index}`}>
           <input
             class="sr-only"
             type="radio"
             name="persona"
-            value={id}
-            data-person-name={name}
-            data-voted={votedSet.has(id) ? 'true' : undefined}
+            value={person.id}
+            data-person-name={person.name}
             required
           />
           <span class="person-card">
             <span class="mark" aria-hidden="true"><Icon name="check" size={14} /></span>
-            <span class="avatar" aria-hidden="true">
-              {photo ? (
-                <img
-                  src={photo}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  style={photoPosition ? `object-position: ${photoPosition}` : undefined}
-                />
-              ) : (
-                <span class="initials">{getInitials(name)}</span>
-              )}
-            </span>
-            <span class="person-name">{name}</span>
+            <FamilyAvatar {person} />
+            <span class="person-name">{person.name}</span>
           </span>
         </label>
       ))}
@@ -65,24 +36,11 @@ function getInitials(name: string) {
   </fieldset>
 
   <div class="sticky-dock">
-    <p class="error" data-person-error role="alert" hidden></p>
-
-    <div class="voted-notice" data-voted-notice role="status" hidden>
-      <div class="voted-notice-copy">
-        <span class="voted-notice-icon" aria-hidden="true"><Icon name="info" size={18} /></span>
-        <div>
-          <p class="voted-notice-title">Ya has votado, <span data-voted-name></span></p>
-          <p class="voted-notice-text">Tu disponibilidad ya está registrada. Puedes ver los resultados o modificarla.</p>
-        </div>
-      </div>
-      <a class="button button--primary voted-notice-cta" href="/resultados">
-        <Icon name="chart" size={18} /> Ver resultados
-      </a>
-    </div>
+    <p class="error" role="alert" hidden></p>
 
     <button type="submit" class="button button--primary continue" data-continue disabled>Continuar</button>
   </div>
-  <noscript><p class="error">Activa JavaScript en tu navegador para enviar tu disponibilidad.</p></noscript>
+  <noscript><p class="error">Activa JavaScript en tu navegador para enviar tu voto.</p></noscript>
 </form>
 
 <style>
@@ -102,6 +60,10 @@ function getInitials(name: string) {
   }
   .person-fieldset:disabled .person-option { cursor: wait; opacity: .75; }
   .person-card {
+    --avatar-size: 4.75rem;
+    --avatar-border-width: 2px;
+    --avatar-font-size: 1.65rem;
+    --avatar-shadow: 0 3px 10px rgba(23, 63, 53, 0.09);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -119,14 +81,16 @@ function getInitials(name: string) {
   }
   @media (hover: hover) and (pointer: fine) {
     .person-option:hover .person-card {
+      --avatar-transform: scale(1.05);
       background: #f5f7ef;
       border-color: var(--fir-medium);
       transform: translateY(-3px);
       box-shadow: 0 8px 20px rgba(23, 63, 53, 0.09);
     }
-    .person-option:hover .avatar { transform: scale(1.05); }
   }
   input:checked + .person-card {
+    --avatar-border: var(--gold);
+    --avatar-shadow: 0 0 0 2px var(--fir), 0 5px 14px rgba(23, 63, 53, 0.16);
     border-color: var(--fir);
     box-shadow: inset 0 0 0 1px var(--fir), 0 8px 22px rgba(23, 63, 53, 0.13);
     background: linear-gradient(180deg, #eff5ed 0%, var(--fir-light) 100%);
@@ -155,39 +119,6 @@ function getInitials(name: string) {
     transform: scale(1.08);
   }
 
-  .avatar {
-    display: grid;
-    grid-template: 100% / 100%;
-    place-items: center;
-    width: 4.75rem;
-    height: 4.75rem;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 2px solid #dfd7c5;
-    box-shadow: 0 3px 10px rgba(23, 63, 53, 0.09);
-    background: var(--cream);
-    color: var(--fir);
-    flex: none;
-    transition: border-color var(--ease), box-shadow var(--ease), transform var(--ease);
-  }
-  .avatar img {
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    object-fit: cover;
-    object-position: center 18%;
-    display: block;
-  }
-  .initials {
-    font: 700 1.65rem/1 var(--font-display);
-    letter-spacing: .02em;
-  }
-  input:checked + .person-card .avatar {
-    border-color: var(--gold);
-    box-shadow: 0 0 0 2px var(--fir), 0 5px 14px rgba(23, 63, 53, 0.16);
-  }
-
   .person-name {
     font-weight: 650;
     font-size: .9125rem;
@@ -202,46 +133,6 @@ function getInitials(name: string) {
   }
   .continue { min-height: 3.25rem; width: 100%; }
   .error { margin-bottom: var(--space-3); }
-  .voted-notice {
-    display: grid;
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
-    padding: .85rem var(--space-3);
-    border: 1px solid #d5dfd1;
-    border-radius: var(--radius-md);
-    background: var(--fir-light);
-    animation: notice-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .voted-notice-copy {
-    display: flex;
-    align-items: flex-start;
-    gap: .65rem;
-  }
-  .voted-notice-icon {
-    display: grid;
-    place-items: center;
-    width: 1.85rem;
-    height: 1.85rem;
-    flex: none;
-    border-radius: 50%;
-    background: var(--paper);
-    border: 1px solid #d5dfd1;
-    color: var(--fir);
-  }
-  .voted-notice-title {
-    font-weight: 650;
-    font-size: .925rem;
-    color: var(--fir-deep);
-    line-height: 1.3;
-  }
-  .voted-notice-text {
-    margin-top: .15rem;
-    color: var(--muted);
-    font-size: .84rem;
-    line-height: 1.4;
-  }
-  .voted-notice-cta { min-height: 2.85rem; }
-
   @media (min-width: 28rem) {
     .person-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
@@ -265,19 +156,14 @@ function getInitials(name: string) {
   }
   @media (max-width: 30rem) {
     .person-grid { gap: .625rem; }
-    .person-card { padding: .85rem .45rem .7rem; }
-    .avatar { width: 4.35rem; height: 4.35rem; }
+    .person-card { --avatar-size: 4.35rem; padding: .85rem .45rem .7rem; }
     .person-name { font-size: .875rem; }
   }
   @media (max-width: 23rem) {
-    .avatar { width: 3.85rem; height: 3.85rem; }
+    .person-card { --avatar-size: 3.85rem; }
   }
   @keyframes card-rise {
     from { opacity: 0; transform: translateY(14px) scale(0.97); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes notice-in {
-    from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
   }
 </style>
